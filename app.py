@@ -15,8 +15,6 @@ database_url = os.environ.get('DATABASE_URL')
 if database_url:
     if database_url.startswith("postgres://"):
         database_url = database_url.replace("postgres://", "postgresql://", 1)
-    if database_url.startswith("postgresql://"):
-        database_url = database_url.replace("postgresql://", "postgresql+psycopg2://", 1)
     app.config['SQLALCHEMY_DATABASE_URI'] = database_url
 else:
     app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///secret_santa.db'
@@ -230,7 +228,6 @@ def check():
         if not code:
             flash('Введите секретный код!', 'error')
         else:
-            # Проверяем лимит попыток
             if not check_rate_limit():
                 flash('Слишком много попыток. Попробуйте через час.', 'error')
                 return render_template('check.html', result=None, show_wishes=False)
