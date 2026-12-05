@@ -31,12 +31,18 @@
     }
 
     .wishes-box {
-        background: rgba(255,255,255,0.9);
+        background: rgba(255,255,255,0.95);
         color: #333;
         padding: 20px;
         border-radius: 10px;
         margin-top: 20px;
         text-align: left;
+        border: 3px solid #ffd700;
+    }
+
+    .wishes-box h4 {
+        color: #c62828;
+        margin-bottom: 10px;
     }
 
     .input-group {
@@ -47,6 +53,26 @@
         display: block;
         margin-bottom: 5px;
         font-weight: bold;
+    }
+
+    .btn-show-wishes {
+        background: #28a745;
+        margin-top: 15px;
+        font-size: 1.1em;
+        padding: 15px 30px;
+    }
+
+    .btn-show-wishes:hover {
+        background: #218838;
+    }
+
+    .secret-notice {
+        background: #fff3cd;
+        color: #856404;
+        padding: 15px;
+        border-radius: 8px;
+        margin-top: 15px;
+        border-left: 4px solid #ffc107;
     }
 </style>
 {% endblock %}
@@ -65,7 +91,7 @@
                 <input type="text" id="code" name="code" placeholder="Введите ваш код"
                        style="text-transform: uppercase; font-size: 1.2em; text-align: center;" required>
             </div>
-            <button type="submit" style="width: 100%;">Узнать результат</button>
+            <button type="submit" style="width: 100%;">Узнать получателя</button>
         </form>
     </div>
 </div>
@@ -77,10 +103,25 @@
         <div class="receiver-name">{{ result.receiver.name }}</div>
         <p>Подарите подарок анонимно до установленного срока!</p>
 
-        {% if result.receiver.wishes %}
+        {% if not show_wishes %}
+            <form method="POST" action="{{ url_for('check') }}" style="margin-top: 20px;">
+                <input type="hidden" name="code" value="{{ result.giver.secret_code }}">
+                <input type="hidden" name="show_wishes" value="yes">
+                <button type="submit" class="btn-show-wishes">
+                    👁️ Показать пожелания {{ result.receiver.name }}
+                </button>
+            </form>
+            <div class="secret-notice">
+                ⚠️ <strong>Внимание!</strong> Пожелания видит только Тайный Санта.
+                Не показывайте эту страницу другим участникам!
+            </div>
+        {% else %}
             <div class="wishes-box">
-                <h4 style="margin-bottom: 10px;">💝 Пожелания от {{ result.receiver.name }}:</h4>
-                <p>{{ result.receiver.wishes }}</p>
+                <h4>💝 Пожелания от {{ result.receiver.name }}:</h4>
+                <p style="font-size: 1.1em; line-height: 1.6;">{{ result.receiver.wishes }}</p>
+            </div>
+            <div class="secret-notice" style="background: #d4edda; color: #155724; border-left-color: #28a745;">
+                ✅ Пожелания показаны. Запомните их и не делитесь с другими!
             </div>
         {% endif %}
     </div>
