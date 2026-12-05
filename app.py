@@ -75,7 +75,6 @@ def admin_required(f):
 # ==================== ЗАЩИТА ОТ ПЕРЕБОРА КОДОВ ====================
 
 def check_rate_limit():
-    """Проверяет, не превышен ли лимит попыток (5 в час)"""
     ip = request.remote_addr
     one_hour_ago = datetime.utcnow() - timedelta(hours=1)
     attempts = CodeAttempt.query.filter(
@@ -86,7 +85,6 @@ def check_rate_limit():
 
 
 def log_attempt(success):
-    """Записывает попытку ввода кода"""
     attempt = CodeAttempt(
         ip_address=request.remote_addr,
         success=success
@@ -138,9 +136,11 @@ def index():
         db.session.commit()
     participants_count = Participant.query.count()
     participants = Participant.query.order_by(Participant.created_at.desc()).all()
+    is_admin = session.get('admin_logged_in') or not ADMIN_PASSWORD
     return render_template('index.html', game=game,
                            participants_count=participants_count,
-                           participants=participants)
+                           participants=participants,
+                           is_admin=is_admin)
 
 
 @app.route('/admin-login', methods=['GET', 'POST'])
@@ -165,7 +165,6 @@ def admin_logout():
 
 
 @app.route('/add', methods=['POST'])
-@admin_required
 def add_participant():
     name = request.form.get('name', '').strip()
     wishes = request.form.get('wishes', '').strip()
@@ -247,7 +246,8 @@ def check():
 @app.route('/participants')
 def participants():
     all_participants = Participant.query.order_by(Participant.created_at).all()
-    return render_template('participants.html', participants=all_participants)
+    is_admin = session.get('admin_logged_in') or not ADMIN_PASSWORD
+    return render_template('participants.html', participants=all_participants, is_admin=is_admin)
 
 
 @app.route('/reset')

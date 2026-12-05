@@ -49,25 +49,31 @@
     </div>
 </div>
 
-{% if is_admin %}
-
 <div class="section">
-    <h2>Добавить участника</h2>
+    <h2>Добавить себя в игру</h2>
+    <p style="margin-bottom: 15px; color: #666;">
+        Заполните форму, чтобы участвовать в Тайном Санте. Ваши пожелания увидит только тот, кто будет дарить вам подарок.
+    </p>
     <form method="POST" action="{{ url_for('add_participant') }}">
         <div class="input-group">
-            <label for="name">Имя участника:</label>
-            <input type="text" id="name" name="name" placeholder="Введите имя" required>
+            <label for="name">Ваше имя:</label>
+            <input type="text" id="name" name="name" placeholder="Введите ваше имя" required>
         </div>
         <div class="input-group">
             <label for="wishes">Пожелания к подарку:</label>
-            <textarea id="wishes" name="wishes" placeholder="Что хотел бы получить? Чего не хотел бы?"></textarea>
+            <textarea id="wishes" name="wishes" placeholder="Что бы вы хотели получить? Чего точно не хотели бы?"></textarea>
         </div>
-        <button type="submit">Добавить участника</button>
+        <button type="submit">Добавить себя</button>
     </form>
 </div>
 
+{% if is_admin %}
+
 <div class="section">
-    <h2>Участники ({{ participants_count }})</h2>
+    <h2>Все участники ({{ participants_count }})</h2>
+    <p style="margin-bottom: 15px; color: #666;">
+        Только организатор видит этот список с пожеланиями всех участников.
+    </p>
     {% if participants %}
         {% for p in participants %}
             <div class="participant">
@@ -84,7 +90,7 @@
             </div>
         {% endfor %}
     {% else %}
-        <p class="empty-state">Пока нет участников. Добавьте первого!</p>
+        <p class="empty-state">Пока нет участников.</p>
     {% endif %}
 </div>
 
@@ -128,10 +134,12 @@
 {% else %}
 
 <div class="section" style="background: #e8f4fd; text-align: center;">
-    <h2>🎄 Добро пожаловать в Тайного Санту!</h2>
+    <h2>🎄 Как это работает?</h2>
     <p style="margin-bottom: 15px; color: #0c5460;">
-        Организатор уже добавил участников и провёл жеребьевку.
-        Если у вас есть секретный код - узнайте, кому вы дарите подарок!
+        1. Добавьте себя в игру, указав пожелания к подарку<br>
+        2. Организатор проведёт жеребьевку<br>
+        3. Вы получите секретный код<br>
+        4. Введите код на странице "Узнать результат" и узнайте, кому дарить подарок!
     </p>
     <a href="{{ url_for('check') }}" class="btn">🔐 Ввести мой секретный код</a>
     <p style="margin-top: 20px; font-size: 0.9em; color: #666;">
