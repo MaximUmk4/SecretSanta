@@ -14,77 +14,22 @@
         justify-content: space-between;
         align-items: center;
     }
-
-    .participant-info {
-        flex: 1;
-    }
-
-    .participant-name {
-        font-weight: bold;
-        font-size: 1.1em;
-        color: #333;
-    }
-
-    .participant-wishes {
-        color: #666;
-        font-size: 0.9em;
-        margin-top: 5px;
-    }
-
-    .remove-btn {
-        background: #ff5252;
-        padding: 8px 16px;
-        font-size: 14px;
-    }
-
-    .remove-btn:hover {
-        background: #d32f2f;
-    }
-
-    .empty-state {
-        text-align: center;
-        color: #999;
-        padding: 20px;
-        font-style: italic;
-    }
-
-    .input-group {
-        margin-bottom: 15px;
-    }
-
-    .input-group label {
-        display: block;
-        margin-bottom: 5px;
-        font-weight: bold;
-        color: #333;
-    }
-
-    .stats {
-        display: flex;
-        gap: 20px;
-        margin-bottom: 20px;
-        flex-wrap: wrap;
-    }
-
+    .participant-info { flex: 1; }
+    .participant-name { font-weight: bold; font-size: 1.1em; color: #333; }
+    .participant-wishes { color: #666; font-size: 0.9em; margin-top: 5px; }
+    .remove-btn { background: #ff5252; padding: 8px 16px; font-size: 14px; }
+    .remove-btn:hover { background: #d32f2f; }
+    .empty-state { text-align: center; color: #999; padding: 20px; font-style: italic; }
+    .input-group { margin-bottom: 15px; }
+    .input-group label { display: block; margin-bottom: 5px; font-weight: bold; color: #333; }
+    .stats { display: flex; gap: 20px; margin-bottom: 20px; flex-wrap: wrap; }
     .stat-box {
-        flex: 1;
-        min-width: 150px;
+        flex: 1; min-width: 150px;
         background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        color: white;
-        padding: 20px;
-        border-radius: 10px;
-        text-align: center;
+        color: white; padding: 20px; border-radius: 10px; text-align: center;
     }
-
-    .stat-number {
-        font-size: 2em;
-        font-weight: bold;
-    }
-
-    .stat-label {
-        font-size: 0.9em;
-        opacity: 0.9;
-    }
+    .stat-number { font-size: 1.8em; font-weight: bold; }
+    .stat-label { font-size: 0.9em; opacity: 0.9; }
 </style>
 {% endblock %}
 
@@ -99,10 +44,12 @@
         <div class="stat-label">Бюджет</div>
     </div>
     <div class="stat-box">
-        <div class="stat-number">{{ game.deadline }}</div>
+        <div class="stat-number" style="font-size: 1.1em;">{{ game.deadline }}</div>
         <div class="stat-label">Дедлайн</div>
     </div>
 </div>
+
+{% if is_admin %}
 
 <div class="section">
     <h2>Добавить участника</h2>
@@ -144,17 +91,16 @@
 <div class="section">
     <h2>Провести жеребьевку</h2>
     <p style="margin-bottom: 15px; color: #666;">
-        После жеребьевки каждый участник получит секретный код.
-        Введя код, участник узнает, кому он дарит подарок.
-        Даже организатор не увидит результаты!
+        После жеребьевки каждый участник получит секретный код. Введя код,
+        участник узнает, кому он дарит подарок.
     </p>
-
     {% if participants_count < 3 %}
         <p style="color: #ff5252; font-weight: bold;">
             ⚠️ Нужно минимум 3 участника. Сейчас: {{ participants_count }}
         </p>
     {% else %}
-        <a href="{{ url_for('draw') }}" class="btn" onclick="return confirm('Провести жеребьевку для {{ participants_count }} участников?')">
+        <a href="{{ url_for('draw') }}" class="btn"
+           onclick="return confirm('Провести жеребьевку для {{ participants_count }} участников?')">
             🎲 Провести жеребьевку
         </a>
     {% endif %}
@@ -171,5 +117,27 @@
         Сбросить игру
     </a>
 </div>
+{% endif %}
+
+{% if session.get('admin_logged_in') %}
+<div class="section" style="background: #d1ecf1;">
+    <a href="{{ url_for('admin_logout') }}" class="btn btn-secondary">Выйти из админки</a>
+</div>
+{% endif %}
+
+{% else %}
+
+<div class="section" style="background: #e8f4fd; text-align: center;">
+    <h2>🎄 Добро пожаловать в Тайного Санту!</h2>
+    <p style="margin-bottom: 15px; color: #0c5460;">
+        Организатор уже добавил участников и провёл жеребьевку.
+        Если у вас есть секретный код - узнайте, кому вы дарите подарок!
+    </p>
+    <a href="{{ url_for('check') }}" class="btn">🔐 Ввести мой секретный код</a>
+    <p style="margin-top: 20px; font-size: 0.9em; color: #666;">
+        Вы организатор? <a href="{{ url_for('admin_login', next=url_for('index')) }}">Войти как администратор</a>
+    </p>
+</div>
+
 {% endif %}
 {% endblock %}
