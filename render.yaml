@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: secret-santa
+    env: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.0
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: secret-santa-db
+          property: connectionString
+
+databases:
+  - name: secret-santa-db
+    databaseName: secret_santa
+    user: secret_santa_user

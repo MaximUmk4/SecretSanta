@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Узнать результат{% endblock %}
+
+{% block extra_css %}
+<style>
+    .check-form {
+        max-width: 400px;
+        margin: 0 auto;
+    }
+
+    .result-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 30px;
+        border-radius: 15px;
+        text-align: center;
+        margin-top: 20px;
+    }
+
+    .result-card h3 {
+        font-size: 1.5em;
+        margin-bottom: 15px;
+    }
+
+    .receiver-name {
+        font-size: 2.5em;
+        font-weight: bold;
+        margin: 20px 0;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .wishes-box {
+        background: rgba(255,255,255,0.9);
+        color: #333;
+        padding: 20px;
+        border-radius: 10px;
+        margin-top: 20px;
+        text-align: left;
+    }
+
+    .input-group {
+        margin-bottom: 15px;
+    }
+
+    .input-group label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: bold;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="section">
+    <h2>🔐 Узнать кому я дарю подарок</h2>
+    <p style="margin-bottom: 20px; color: #666;">
+        Введите ваш секретный код, чтобы узнать, кому вы дарите подарок.
+    </p>
+
+    <div class="check-form">
+        <form method="POST" action="{{ url_for('check') }}">
+            <div class="input-group">
+                <label for="code">Секретный код:</label>
+                <input type="text" id="code" name="code" placeholder="Введите ваш код"
+                       style="text-transform: uppercase; font-size: 1.2em; text-align: center;" required>
+            </div>
+            <button type="submit" style="width: 100%;">Узнать результат</button>
+        </form>
+    </div>
+</div>
+
+{% if result %}
+    <div class="result-card">
+        <h3>🎁 Ваша миссия, {{ result.giver.name }}!</h3>
+        <p>Вы - Тайный Санта для:</p>
+        <div class="receiver-name">{{ result.receiver.name }}</div>
+        <p>Подарите подарок анонимно до установленного срока!</p>
+
+        {% if result.receiver.wishes %}
+            <div class="wishes-box">
+                <h4 style="margin-bottom: 10px;">💝 Пожелания от {{ result.receiver.name }}:</h4>
+                <p>{{ result.receiver.wishes }}</p>
+            </div>
+        {% endif %}
+    </div>
+{% endif %}
+{% endblock %}

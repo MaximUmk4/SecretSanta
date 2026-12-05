@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+
+{% block title %}Тайный Санта 2026 - Главная{% endblock %}
+
+{% block extra_css %}
+<style>
+    .participant {
+        background: white;
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 10px;
+        border-left: 4px solid #2a5298;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .participant-info {
+        flex: 1;
+    }
+
+    .participant-name {
+        font-weight: bold;
+        font-size: 1.1em;
+        color: #333;
+    }
+
+    .participant-wishes {
+        color: #666;
+        font-size: 0.9em;
+        margin-top: 5px;
+    }
+
+    .remove-btn {
+        background: #ff5252;
+        padding: 8px 16px;
+        font-size: 14px;
+    }
+
+    .remove-btn:hover {
+        background: #d32f2f;
+    }
+
+    .empty-state {
+        text-align: center;
+        color: #999;
+        padding: 20px;
+        font-style: italic;
+    }
+
+    .input-group {
+        margin-bottom: 15px;
+    }
+
+    .input-group label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: bold;
+        color: #333;
+    }
+
+    .stats {
+        display: flex;
+        gap: 20px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+    }
+
+    .stat-box {
+        flex: 1;
+        min-width: 150px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 20px;
+        border-radius: 10px;
+        text-align: center;
+    }
+
+    .stat-number {
+        font-size: 2em;
+        font-weight: bold;
+    }
+
+    .stat-label {
+        font-size: 0.9em;
+        opacity: 0.9;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="stats">
+    <div class="stat-box">
+        <div class="stat-number">{{ participants_count }}</div>
+        <div class="stat-label">Участников</div>
+    </div>
+    <div class="stat-box">
+        <div class="stat-number">{{ game.budget }} ₽</div>
+        <div class="stat-label">Бюджет</div>
+    </div>
+    <div class="stat-box">
+        <div class="stat-number">{{ game.deadline }}</div>
+        <div class="stat-label">Дедлайн</div>
+    </div>
+</div>
+
+<div class="section">
+    <h2>Добавить участника</h2>
+    <form method="POST" action="{{ url_for('add_participant') }}">
+        <div class="input-group">
+            <label for="name">Имя участника:</label>
+            <input type="text" id="name" name="name" placeholder="Введите имя" required>
+        </div>
+        <div class="input-group">
+            <label for="wishes">Пожелания к подарку:</label>
+            <textarea id="wishes" name="wishes" placeholder="Что хотел бы получить? Чего не хотел бы?"></textarea>
+        </div>
+        <button type="submit">Добавить участника</button>
+    </form>
+</div>
+
+<div class="section">
+    <h2>Участники ({{ participants_count }})</h2>
+    {% if participants %}
+        {% for p in participants %}
+            <div class="participant">
+                <div class="participant-info">
+                    <div class="participant-name">{{ p.name }}</div>
+                    {% if p.wishes %}
+                        <div class="participant-wishes">💝 {{ p.wishes }}</div>
+                    {% endif %}
+                </div>
+                <form method="POST" action="{{ url_for('remove_participant', participant_id=p.id) }}"
+                      onsubmit="return confirm('Удалить участника {{ p.name }}?')">
+                    <button type="submit" class="remove-btn">Удалить</button>
+                </form>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p class="empty-state">Пока нет участников. Добавьте первого!</p>
+    {% endif %}
+</div>
+
+<div class="section">
+    <h2>Провести жеребьевку</h2>
+    <p style="margin-bottom: 15px; color: #666;">
+        После жеребьевки каждый участник получит секретный код.
+        Введя код, участник узнает, кому он дарит подарок.
+        Даже организатор не увидит результаты!
+    </p>
+
+    {% if participants_count < 3 %}
+        <p style="color: #ff5252; font-weight: bold;">
+            ⚠️ Нужно минимум 3 участника. Сейчас: {{ participants_count }}
+        </p>
+    {% else %}
+        <a href="{{ url_for('draw') }}" class="btn" onclick="return confirm('Провести жеребьевку для {{ participants_count }} участников?')">
+            🎲 Провести жеребьевку
+        </a>
+    {% endif %}
+</div>
+
+{% if participants_count > 0 %}
+<div class="section" style="background: #fff3cd;">
+    <h2>⚠️ Сброс игры</h2>
+    <p style="margin-bottom: 15px; color: #856404;">
+        Внимание: сброс удалит всех участников и результаты жеребьевки.
+    </p>
+    <a href="{{ url_for('reset') }}" class="btn" style="background: #6c757d;"
+       onclick="return confirm('Вы уверены? Все данные будут удалены!')">
+        Сбросить игру
+    </a>
+</div>
+{% endif %}
+{% endblock %}

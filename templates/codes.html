@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}Секретные коды{% endblock %}
+
+{% block extra_css %}
+<style>
+    .codes-list {
+        background: #fff;
+        border: 2px dashed #2a5298;
+        padding: 20px;
+        border-radius: 10px;
+        margin-top: 20px;
+    }
+
+    .code-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px;
+        border-bottom: 1px solid #eee;
+    }
+
+    .code-item:last-child {
+        border-bottom: none;
+    }
+
+    .code {
+        font-family: 'Courier New', monospace;
+        font-size: 1.2em;
+        font-weight: bold;
+        color: #c62828;
+        background: #f8f9fa;
+        padding: 8px 15px;
+        border-radius: 5px;
+        letter-spacing: 2px;
+    }
+
+    .participant-name {
+        font-weight: bold;
+        font-size: 1.1em;
+    }
+
+    .print-btn {
+        background: #28a745;
+    }
+
+    .print-btn:hover {
+        background: #218838;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="section" style="background: #d4edda;">
+    <h2>✅ Жеребьевка проведена!</h2>
+    <p style="margin-bottom: 15px; color: #155724;">
+        Ниже - секретные коды для каждого участника. Раздайте их лично или в личных сообщениях.
+    </p>
+    <button class="print-btn" onclick="window.print()">🖨️ Распечатать коды</button>
+</div>
+
+<div class="codes-list">
+    <h3 style="margin-bottom: 15px; color: #2a5298;">📋 Секретные коды</h3>
+
+    {% for p in participants %}
+        <div class="code-item">
+            <div class="participant-name">{{ p.name }}</div>
+            <div class="code">{{ p.secret_code }}</div>
+        </div>
+    {% endfor %}
+</div>
+
+<div class="section" style="margin-top: 30px; background: #d1ecf1;">
+    <h3>💡 Инструкция для участников:</h3>
+    <ol style="margin-left: 20px; color: #0c5460;">
+        <li>Перейдите на страницу "Узнать результат"</li>
+        <li>Введите свой секретный код</li>
+        <li>Узнайте, кому вы дарите подарок!</li>
+    </ol>
+    <a href="{{ url_for('check') }}" class="btn" style="margin-top: 15px;">Перейти к проверке</a>
+</div>
+{% endblock %}
