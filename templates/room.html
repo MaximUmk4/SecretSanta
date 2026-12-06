@@ -139,13 +139,14 @@
 <div class="section" style="background: #fff3cd;">
     <h2>⚠️ Сброс комнаты</h2>
     <p style="margin-bottom: 15px; color: #856404;">
-        Удалит всех участников и результаты жеребьевки.
+        Удалит всех участников и результаты жеребьевки, но ссылка на комнату останется рабочей.
     </p>
     <a href="{{ url_for('reset', room_code=room.code) }}" class="btn" style="background: #6c757d;"
-       onclick="return confirm('Вы уверены? Все данные будут удалены!')">
+       onclick="return confirm('Вы уверены? Все участники и коды будут удалены!')">
         Сбросить комнату
     </a>
 </div>
+
 <div class="section" style="background: #f8d7da; border: 1px solid #f5c6cb;">
     <h2 style="color: #721c24;">🗑️ Удалить комнату навсегда</h2>
     <p style="margin-bottom: 15px; color: #721c24;">
@@ -192,7 +193,6 @@
         Вы организатор? <a href="{{ url_for('admin_login', room_code=room.code) }}">Войти как администратор</a>
     </p>
 </div>
-
 
 {% endif %}
 {% endblock %}

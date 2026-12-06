@@ -422,25 +422,28 @@ def reset(room_code):
     flash('Комната сброшена!', 'info')
     return redirect(url_for('room_home', room_code=room_code))
 
-    @app.route('/room/<room_code>/delete', methods=['POST'])
-    @admin_required
-    def delete_room(room_code):
-        room = get_room(room_code)
-        if not room:
-            flash('Комната не найдена!', 'error')
-            return redirect(url_for('index'))
 
-        # Удаляем логи попыток ввода кодов
-        CodeAttempt.query.filter_by(room_id=room.id).delete()
-        # Удаляем участников
-        Participant.query.filter_by(room_id=room.id).delete()
+@app.route('/room/<room_code>/delete', methods=['POST'])
+@admin_required
+def delete_room(room_code):
+    """Полное удаление комнаты"""
+    room = get_room(room_code)
+    if not room:
+        flash('Комната не найдена!', 'error')
+        return redirect(url_for('index'))
 
-        # Удаляем саму комнату
-        db.session.delete(room)
-        db.session.commit()
+    room_title = room.title
 
-        flash(f'Комната "{room.title}" полностью удалена!', 'success')
-        return redirect(url_for('new_room'))
+    # Удаляем логи попыток
+    CodeAttempt.query.filter_by(room_id=room.id).delete()
+    # Удаляем участников
+    Participant.query.filter_by(room_id=room.id).delete()
+    # Удаляем саму комнату
+    db.session.delete(room)
+    db.session.commit()
+
+    flash(f'Комната "{room_title}" полностью удалена!', 'success')
+    return redirect(url_for('new_room'))
 
 
 # Создание таблиц и вашей комнаты при запуске
