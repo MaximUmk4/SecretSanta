@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Вход администратора{% endblock %}
+{% block title %}Вход администратора - {{ room.title }}{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -22,16 +22,15 @@
 
 {% block content %}
 <div class="login-box">
-    <h2>🔐 Вход администратора</h2>
-    <form method="POST" action="{{ url_for('admin_login') }}">
-        <input type="hidden" name="next" value="{{ next_url }}">
+    <h2>🔐 Вход в комнату "{{ room.title }}"</h2>
+    <form method="POST" action="{{ url_for('admin_login', room_code=room.code) }}">
         <div class="input-group">
-            <label for="password">Пароль:</label>
+            <label for="password">Пароль администратора:</label>
             <input type="password" id="password" name="password"
-                   placeholder="Введите пароль администратора" required>
+                   placeholder="Введите пароль" required>
         </div>
         <button type="submit">Войти</button>
     </form>
-    <p class="info-text">Только организатор может удалять участников, проводить жеребьевку и видеть коды.</p>
+    <p class="info-text">Только администратор видит список участников, коды и может проводить жеребьевку.</p>
 </div>
 {% endblock %}

@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Участники{% endblock %}
+{% block title %}Участники - {{ room.title }}{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -19,7 +19,7 @@
 
 {% block content %}
 <div class="section">
-    <h2>Участники ({{ participants|length }})</h2>
+    <h2>Участники "{{ room.title }}" ({{ participants|length }})</h2>
 
     {% if is_admin %}
         {% if participants %}
@@ -38,10 +38,10 @@
         {% endif %}
     {% else %}
         <p style="text-align: center; color: #666; padding: 20px;">
-            Список участников скрыт до проведения жеребьевки.
+            Список участников скрыт.
         </p>
     {% endif %}
 </div>
 
-<a href="{{ url_for('index') }}" class="btn btn-secondary">← Вернуться на главную</a>
+<a href="{{ url_for('room_home', room_code=room.code) }}" class="btn btn-secondary">← На главную</a>
 {% endblock %}

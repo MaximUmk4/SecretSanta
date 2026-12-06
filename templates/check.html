@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Узнать результат{% endblock %}
+{% block title %}Узнать результат - {{ room.title }}{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -54,11 +54,11 @@
 <div class="section">
     <h2>🔐 Узнать кому я дарю подарок</h2>
     <p style="margin-bottom: 20px; color: #666;">
-        Введите ваш секретный код, чтобы узнать, кому вы дарите подарок.
+        Введите ваш секретный код из комнаты "{{ room.title }}".
     </p>
 
     <div class="check-form">
-        <form method="POST" action="{{ url_for('check') }}">
+        <form method="POST" action="{{ url_for('check', room_code=room.code) }}">
             <div class="input-group">
                 <label for="code">Секретный код:</label>
                 <input type="text" id="code" name="code" placeholder="Введите ваш код"
@@ -74,10 +74,10 @@
         <h3>🎁 Ваша миссия, {{ result.giver.name }}!</h3>
         <p>Вы - Тайный Санта для:</p>
         <div class="receiver-name">{{ result.receiver.name }}</div>
-        <p>Подарите подарок анонимно до установленного срока!</p>
+        <p>Подарите подарок анонимно до {{ room.deadline }}!</p>
 
         {% if not show_wishes %}
-            <form method="POST" action="{{ url_for('check') }}" style="margin-top: 20px;">
+            <form method="POST" action="{{ url_for('check', room_code=room.code) }}" style="margin-top: 20px;">
                 <input type="hidden" name="code" value="{{ result.giver.secret_code }}">
                 <input type="hidden" name="show_wishes" value="yes">
                 <button type="submit" class="btn-show-wishes">
@@ -86,7 +86,6 @@
             </form>
             <div class="secret-notice">
                 ⚠️ <strong>Внимание!</strong> Пожелания видит только Тайный Санта.
-                Не показывайте эту страницу другим участникам!
             </div>
         {% else %}
             <div class="wishes-box">
@@ -94,7 +93,7 @@
                 <p style="font-size: 1.1em; line-height: 1.6;">{{ result.receiver.wishes }}</p>
             </div>
             <div class="secret-notice" style="background: #d4edda; color: #155724; border-left-color: #28a745;">
-                ✅ Пожелания показаны. Запомните их и не делитесь с другими!
+                ✅ Пожелания показаны. Запомните их!
             </div>
         {% endif %}
     </div>

@@ -27,22 +27,34 @@
             margin-bottom: 10px;
             font-size: 2.5em;
         }
-        .subtitle { text-align: center; color: #666; margin-bottom: 30px; }
+        .subtitle { text-align: center; color: #666; margin-bottom: 20px; }
+        .room-badge {
+            text-align: center;
+            background: #e8f4fd;
+            padding: 8px 16px;
+            border-radius: 20px;
+            display: inline-block;
+            margin: 0 auto 20px;
+            font-size: 0.9em;
+            color: #0c5460;
+        }
+        .room-badge-wrap { text-align: center; }
         .nav {
             display: flex;
             justify-content: center;
-            gap: 15px;
+            gap: 10px;
             margin-bottom: 30px;
             flex-wrap: wrap;
         }
         .nav a {
-            padding: 10px 20px;
+            padding: 10px 18px;
             background: #f8f9fa;
             color: #333;
             text-decoration: none;
             border-radius: 8px;
             font-weight: bold;
             transition: all 0.3s;
+            font-size: 0.95em;
         }
         .nav a:hover { background: #2a5298; color: white; }
         .nav a.active { background: #c62828; color: white; }
@@ -83,6 +95,8 @@
         }
         .btn-secondary { background: #2a5298; }
         .btn-secondary:hover { background: #1e3c72; }
+        .btn-warning { background: #ff9800; }
+        .btn-warning:hover { background: #f57c00; }
         input, textarea {
             padding: 12px;
             border: 2px solid #ddd;
@@ -92,6 +106,17 @@
         }
         input:focus, textarea:focus { outline: none; border-color: #2a5298; }
         textarea { resize: vertical; min-height: 80px; }
+        .global-nav {
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 0.85em;
+        }
+        .global-nav a {
+            color: #666;
+            text-decoration: none;
+            margin: 0 8px;
+        }
+        .global-nav a:hover { color: #c62828; text-decoration: underline; }
         @media (max-width: 600px) {
             .container { padding: 20px; }
             h1 { font-size: 2em; }
@@ -101,14 +126,27 @@
 </head>
 <body>
     <div class="container">
+        <div class="global-nav">
+            <a href="{{ url_for('index') }}">🏠 Моя комната</a>
+            <a href="{{ url_for('new_room') }}">➕ Создать новую комнату</a>
+        </div>
+
         <h1>🎅 Тайный Санта 2026</h1>
         <p class="subtitle">Бесплатный организатор новогоднего обмена подарками</p>
 
+        {% if room %}
+        <div class="room-badge-wrap">
+            <span class="room-badge">🔗 Комната: <strong>/room/{{ room.code }}</strong></span>
+        </div>
+        {% endif %}
+
+        {% if room %}
         <nav class="nav">
-            <a href="{{ url_for('index') }}" class="{{ 'active' if request.endpoint == 'index' }}">Главная</a>
-            <a href="{{ url_for('participants') }}" class="{{ 'active' if request.endpoint == 'participants' }}">Участники</a>
-            <a href="{{ url_for('check') }}" class="{{ 'active' if request.endpoint == 'check' }}">Узнать результат</a>
+            <a href="{{ url_for('room_home', room_code=room.code) }}" class="{{ 'active' if request.endpoint == 'room_home' }}">Главная</a>
+            <a href="{{ url_for('participants', room_code=room.code) }}" class="{{ 'active' if request.endpoint == 'participants' }}">Участники</a>
+            <a href="{{ url_for('check', room_code=room.code) }}" class="{{ 'active' if request.endpoint == 'check' }}">Узнать результат</a>
         </nav>
+        {% endif %}
 
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% if messages %}
