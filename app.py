@@ -66,7 +66,6 @@ class CodeAttempt(db.Model):
 
 # ==================== КОНФИГ ВАШЕЙ КОМНАТЫ ====================
 
-# Код и пароль вашей личной комнаты (ссылка / будет вести сюда)
 MY_ROOM_CODE = 'maxim'
 MY_ROOM_PASSWORD = os.environ.get('ADMIN_PASSWORD', 'Mukaltin')
 
@@ -172,6 +171,21 @@ def draw_names(room):
     return False, "Не удалось провести жеребьевку."
 
 
+# ==================== CONTEXT PROCESSOR ====================
+
+@app.context_processor
+def inject_room():
+    """Делает переменную room доступной во всех шаблонах"""
+    room = None
+    if request.endpoint and request.endpoint.startswith('room_'):
+        room_code = request.view_args.get('room_code') if request.view_args else None
+        if room_code:
+            room = get_room(room_code)
+    elif request.endpoint == 'index':
+        room = ensure_my_room()
+    return dict(room=room)
+
+
 # ==================== МАРШРУТЫ ====================
 
 @app.route('/')
@@ -217,7 +231,6 @@ def create_room():
     db.session.add(room)
     db.session.commit()
 
-    # Автоматически входим как админ созданной комнаты
     session[admin_session_key(room.id)] = True
 
     flash(f'Комната создана! Ваша ссылка: /room/{code}', 'success')
