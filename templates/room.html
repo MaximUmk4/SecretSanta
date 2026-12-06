@@ -146,6 +146,16 @@
         Сбросить комнату
     </a>
 </div>
+<div class="section" style="background: #f8d7da; border: 1px solid #f5c6cb;">
+    <h2 style="color: #721c24;">🗑️ Удалить комнату навсегда</h2>
+    <p style="margin-bottom: 15px; color: #721c24;">
+        Это действие необратимо! Ссылка на комнату перестанет работать, все участники и коды будут удалены из базы данных.
+    </p>
+    <form method="POST" action="{{ url_for('delete_room', room_code=room.code) }}"
+          onsubmit="return confirm('⛔ ВЫ УВЕРЕНЫ? Комната будет удалена БЕЗВОЗВРАТНО! Это действие нельзя отменить.');">
+        <button type="submit" class="btn" style="background: #dc3545;">Удалить комнату</button>
+    </form>
+</div>
 {% endif %}
 
 <div class="section" style="background: #d1ecf1;">
@@ -182,6 +192,7 @@
         Вы организатор? <a href="{{ url_for('admin_login', room_code=room.code) }}">Войти как администратор</a>
     </p>
 </div>
+
 
 {% endif %}
 {% endblock %}
