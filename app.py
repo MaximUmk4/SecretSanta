@@ -383,17 +383,12 @@ def check(room_code):
         if not code:
             flash('Введите код!', 'error')
         else:
-            if not check_rate_limit(room.id):
-                flash('Слишком много попыток. Попробуйте через час.', 'error')
-                return render_template('check.html', room=room, result=None, show_wishes=False)
 
             participant = Participant.query.filter_by(secret_code=code).first()
             if participant and participant.room_id == room.id:
-                log_attempt(room.id, True)
                 receiver = Participant.query.get(participant.assigned_to)
                 result = {'giver': participant, 'receiver': receiver}
             else:
-                log_attempt(room.id, False)
                 flash('Неверный код!', 'error')
 
     return render_template('check.html', room=room, result=result, show_wishes=show_wishes)
