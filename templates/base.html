@@ -335,7 +335,7 @@ if('IntersectionObserver' in window){
   $$('.reveal').forEach(function(el){io.observe(el);});
 }else{$$('.reveal').forEach(function(el){el.classList.add('in');});}
 /* счётчики */
-$$('[data-count]').forEach(function(el){
+$$('[data-countup]').forEach(function(el){
   var target=parseFloat(el.getAttribute('data-count'))||0;
   var fmt=function(n){return n.toLocaleString('ru-RU');};
   if(reduced){el.textContent=fmt(target);return;}
@@ -455,4 +455,5 @@ if($('[data-confetti]')&&!reduced){
 })();
 </script>
 </body>
+</html>
 </html>
