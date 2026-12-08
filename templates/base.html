@@ -3,150 +3,292 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Тайный Санта 2026{% endblock %}</title>
+    <title>{% block title %}🎅 Тайный Санта 2026{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
+
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #c62828 100%);
+            font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
             min-height: 100vh;
             padding: 20px;
-            color: #333;
+            color: #2d3748;
+            position: relative;
+            overflow-x: hidden;
         }
+
+        /* Анимированные снежинки */
+        .snowflakes {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .snowflake {
+            position: absolute;
+            top: -10px;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 1em;
+            animation: fall linear infinite;
+            user-select: none;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(360deg); opacity: 0.3; }
+        }
+
         .container {
-            max-width: 900px;
+            max-width: 950px;
             margin: 0 auto;
-            background: white;
-            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
             padding: 40px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.4);
+            position: relative;
+            z-index: 1;
+            border: 1px solid rgba(255, 255, 255, 0.3);
         }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
         h1 {
-            text-align: center;
-            color: #c62828;
-            margin-bottom: 10px;
-            font-size: 2.5em;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 2.8em;
+            font-weight: 800;
+            background: linear-gradient(135deg, #c62828 0%, #e53935 50%, #ff6f00 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+            letter-spacing: -1px;
         }
-        .subtitle { text-align: center; color: #666; margin-bottom: 20px; }
+
+        .subtitle {
+            color: #718096;
+            font-size: 1.1em;
+            margin-bottom: 20px;
+        }
+
         .room-badge {
-            text-align: center;
-            background: #e8f4fd;
-            padding: 8px 16px;
-            border-radius: 20px;
             display: inline-block;
-            margin: 0 auto 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
             font-size: 0.9em;
-            color: #0c5460;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
         }
-        .room-badge-wrap { text-align: center; }
+
+        .room-badge-wrap { text-align: center; margin-bottom: 20px; }
+
         .nav {
             display: flex;
             justify-content: center;
-            gap: 10px;
+            gap: 12px;
             margin-bottom: 30px;
             flex-wrap: wrap;
         }
+
         .nav a {
-            padding: 10px 18px;
-            background: #f8f9fa;
-            color: #333;
-            text-decoration: none;
-            border-radius: 8px;
-            font-weight: bold;
-            transition: all 0.3s;
-            font-size: 0.95em;
-        }
-        .nav a:hover { background: #2a5298; color: white; }
-        .nav a.active { background: #c62828; color: white; }
-        .section {
-            margin-bottom: 30px;
-            padding: 20px;
-            background: #f8f9fa;
-            border-radius: 10px;
-        }
-        h2 { color: #2a5298; margin-bottom: 15px; font-size: 1.5em; }
-        .flash-messages { margin-bottom: 20px; }
-        .flash {
-            padding: 15px;
-            border-radius: 8px;
-            margin-bottom: 10px;
-            font-weight: bold;
-        }
-        .flash.success { background: #d4edda; color: #155724; border-left: 4px solid #28a745; }
-        .flash.error { background: #f8d7da; color: #721c24; border-left: 4px solid #dc3545; }
-        .flash.info { background: #d1ecf1; color: #0c5460; border-left: 4px solid #17a2b8; }
-        button, .btn {
             padding: 12px 24px;
-            background: #c62828;
+            background: #f7fafc;
+            color: #4a5568;
+            text-decoration: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.95em;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 2px solid transparent;
+        }
+
+        .nav a:hover {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .nav a.active {
+            background: linear-gradient(135deg, #c62828 0%, #e53935 100%);
+            color: white;
+            box-shadow: 0 8px 25px rgba(198, 40, 40, 0.4);
+        }
+
+        .section {
+            margin-bottom: 25px;
+            padding: 25px;
+            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+            transition: all 0.3s;
+        }
+
+        .section:hover {
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        }
+
+        h2 {
+            font-family: 'Montserrat', sans-serif;
+            color: #2d3748;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+            font-weight: 700;
+        }
+
+        .flash-messages { margin-bottom: 20px; }
+
+        .flash {
+            padding: 16px 20px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            font-weight: 600;
+            animation: slideIn 0.4s ease;
+            border-left: 4px solid;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .flash.success { background: #c6f6d5; color: #22543d; border-color: #38a169; }
+        .flash.error { background: #fed7d7; color: #742a2a; border-color: #e53e3e; }
+        .flash.info { background: #bee3f8; color: #2a4365; border-color: #3182ce; }
+
+        button, .btn {
+            padding: 14px 28px;
+            background: linear-gradient(135deg, #c62828 0%, #e53935 100%);
             color: white;
             border: none;
-            border-radius: 8px;
+            border-radius: 12px;
             font-size: 16px;
             cursor: pointer;
-            font-weight: bold;
-            transition: all 0.3s;
+            font-weight: 700;
+            font-family: 'Nunito', sans-serif;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             text-decoration: none;
             display: inline-block;
+            box-shadow: 0 4px 15px rgba(198, 40, 40, 0.3);
         }
+
         button:hover, .btn:hover {
-            background: #b71c1c;
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(198,40,40,0.3);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(198, 40, 40, 0.4);
         }
-        .btn-secondary { background: #2a5298; }
-        .btn-secondary:hover { background: #1e3c72; }
-        .btn-warning { background: #ff9800; }
-        .btn-warning:hover { background: #f57c00; }
+
+        button:active, .btn:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #f6ad55 0%, #ed8936 100%);
+            box-shadow: 0 4px 15px rgba(237, 137, 54, 0.3);
+        }
+
+        .btn-warning:hover {
+            box-shadow: 0 10px 30px rgba(237, 137, 54, 0.4);
+        }
+
         input, textarea {
-            padding: 12px;
-            border: 2px solid #ddd;
-            border-radius: 8px;
+            padding: 14px 18px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
             font-size: 16px;
             width: 100%;
+            font-family: 'Nunito', sans-serif;
+            transition: all 0.3s;
+            background: white;
         }
-        input:focus, textarea:focus { outline: none; border-color: #2a5298; }
-        textarea { resize: vertical; min-height: 80px; }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        textarea { resize: vertical; min-height: 100px; }
+
         .global-nav {
             text-align: center;
-            margin-bottom: 15px;
-            font-size: 0.85em;
+            margin-bottom: 20px;
+            font-size: 0.9em;
         }
+
         .global-nav a {
-            color: #666;
+            color: #718096;
             text-decoration: none;
-            margin: 0 8px;
+            margin: 0 10px;
+            font-weight: 600;
+            transition: color 0.3s;
         }
-        .global-nav a:hover { color: #c62828; text-decoration: underline; }
+
+        .global-nav a:hover { color: #c62828; }
+
+        .input-group { margin-bottom: 18px; }
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 700;
+            color: #4a5568;
+            font-size: 0.95em;
+        }
+
         @media (max-width: 600px) {
-            .container { padding: 20px; }
+            .container { padding: 25px; border-radius: 20px; }
             h1 { font-size: 2em; }
+            .nav { gap: 8px; }
+            .nav a { padding: 10px 16px; font-size: 0.85em; }
         }
     </style>
     {% block extra_css %}{% endblock %}
 </head>
 <body>
+    <div class="snowflakes" id="snowflakes"></div>
+
     <div class="container">
         <div class="global-nav">
-            <a href="{{ url_for('new_room') }}">➕ Создать новую комнату</a>
+            <a href="{{ url_for('new_room') }}">➕ Создать комнату</a>
             {% if session.get('super_admin') %}
-            <a href="{{ url_for('super_admin') }}" style="color: #f57c00; font-weight: bold;">⚙️ Админ-панель</a>
+            <a href="{{ url_for('super_admin') }}" style="color: #ed8936;">⚙️ Админ-панель</a>
             {% endif %}
         </div>
 
-        <h1>🎅 Тайный Санта 2026</h1>
-        <p class="subtitle">Бесплатный организатор новогоднего обмена подарками</p>
+        <div class="header">
+            <h1>🎅 Тайный Санта 2026</h1>
+            <p class="subtitle">✨ Волшебный обмен новогодними подарками</p>
 
-        {% if room %}
-        <div class="room-badge-wrap">
-            <span class="room-badge">🔗 Комната: <strong>/room/{{ room.code }}</strong></span>
+            {% if room %}
+            <div class="room-badge-wrap">
+                <span class="room-badge">🔗 {{ room.title }}</span>
+            </div>
+            {% endif %}
         </div>
-        {% endif %}
 
         {% if room %}
         <nav class="nav">
-            <a href="{{ url_for('room_home', room_code=room.code) }}" class="{{ 'active' if request.endpoint == 'room_home' }}">Главная</a>
-            <a href="{{ url_for('participants', room_code=room.code) }}" class="{{ 'active' if request.endpoint == 'participants' }}">Участники</a>
-            <a href="{{ url_for('check', room_code=room.code) }}" class="{{ 'active' if request.endpoint == 'check' }}">Узнать результат</a>
+            <a href="{{ url_for('room_home', room_code=room.code) }}" class="{{ 'active' if request.endpoint == 'room_home' }}">🏠 Главная</a>
+            <a href="{{ url_for('participants', room_code=room.code) }}" class="{{ 'active' if request.endpoint == 'participants' }}">👥 Участники</a>
+            <a href="{{ url_for('check', room_code=room.code) }}" class="{{ 'active' if request.endpoint == 'check' }}">🎁 Мой подарок</a>
         </nav>
         {% endif %}
 
@@ -162,5 +304,23 @@
 
         {% block content %}{% endblock %}
     </div>
+
+    <script>
+        // Создаём снежинки
+        const snowflakesContainer = document.getElementById('snowflakes');
+        const snowflakeChars = ['❄', '❅', '❆', '✦', '✧'];
+
+        for (let i = 0; i < 30; i++) {
+            const snowflake = document.createElement('div');
+            snowflake.className = 'snowflake';
+            snowflake.textContent = snowflakeChars[Math.floor(Math.random() * snowflakeChars.length)];
+            snowflake.style.left = Math.random() * 100 + '%';
+            snowflake.style.fontSize = (Math.random() * 1.5 + 0.5) + 'em';
+            snowflake.style.animationDuration = (Math.random() * 10 + 8) + 's';
+            snowflake.style.animationDelay = Math.random() * 10 + 's';
+            snowflake.style.opacity = Math.random() * 0.6 + 0.2;
+            snowflakesContainer.appendChild(snowflake);
+        }
+    </script>
 </body>
 </html>
