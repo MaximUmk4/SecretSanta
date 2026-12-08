@@ -336,7 +336,7 @@ if('IntersectionObserver' in window){
 }else{$$('.reveal').forEach(function(el){el.classList.add('in');});}
 /* счётчики */
 $$('[data-countup]').forEach(function(el){
-  var target=parseFloat(el.getAttribute('data-count'))||0;
+  var target=parseFloat(el.getAttribute('data-countup'))||0;
   var fmt=function(n){return n.toLocaleString('ru-RU');};
   if(reduced){el.textContent=fmt(target);return;}
   var t0=performance.now(),dur=900;
