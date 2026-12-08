@@ -1,113 +1,56 @@
 {% extends "base.html" %}
-
 {% block title %}Коды - {{ room.title }}{% endblock %}
+{% block hero_title %}Секретные <em>коды</em>{% endblock %}
+{% block hero_sub %}Раздайте каждому участнику его личный код - и только его{% endblock %}
 
 {% block extra_css %}
 <style>
-    .codes-list {
-        background: #fff;
-        border: 2px dashed #2a5298;
-        padding: 20px;
-        border-radius: 10px;
-        margin-top: 20px;
-    }
-    .code-item {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 15px;
-        border-bottom: 1px solid #eee;
-        gap: 15px;
-        flex-wrap: wrap;
-    }
-    .code-item:last-child { border-bottom: none; }
-    .code {
-        font-family: 'Courier New', monospace;
-        font-size: 1.2em;
-        font-weight: bold;
-        color: #c62828;
-        background: #f8f9fa;
-        padding: 8px 15px;
-        border-radius: 5px;
-        letter-spacing: 2px;
-    }
-    .participant-name { font-weight: bold; font-size: 1.1em; }
-    .copy-btn {
-        background: #28a745;
-        padding: 8px 16px;
-        font-size: 14px;
-    }
-    .copy-btn:hover { background: #218838; }
-    .print-btn { background: #28a745; }
-    .print-btn:hover { background: #218838; }
-    .instructions {
-        background: #fff3cd;
-        padding: 20px;
-        border-radius: 10px;
-        margin-top: 20px;
-        border-left: 4px solid #ffc107;
-    }
+@media print{
+  body{background:#fff!important;color:#000}
+  .aurora,.stars,#snow,.topbar,.hero,.btn,.notice,.share-box,body::after,#toasts{display:none!important}
+  .shell{padding:0;max-width:100%}
+  .paper,.ticket{box-shadow:none;border:1px solid #999;background:#fff}
+  .code-chip{background:#eee;color:#000;border:1px solid #666}
+  .ticket{break-inside:avoid}
+}
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="section" style="background: #d4edda;">
-    <h2>✅ Жеребьевка проведена!</h2>
-    <p style="margin-bottom: 15px; color: #155724;">
-        Секретные коды для участников комнаты "{{ room.title }}". Отправьте каждому его личный код.
-    </p>
-    <button class="print-btn" onclick="window.print()">🖨️ Распечатать</button>
+<div class="paper tint-green reveal">
+  <span class="kicker"><svg class="ic"><use href="#i-check"/></svg> Жеребьёвка проведена</span>
+  <h2>Коды готовы к рассылке</h2>
+  <p style="margin-bottom:16px">Нажмите «Скопировать» - готовое сообщение с кодом и ссылкой окажется в буфере обмена. Вставьте его в личный чат участника.</p>
+  <button class="btn btn-pine btn-sm" onclick="window.print()"><svg class="ic"><use href="#i-print"/></svg> Распечатать коды</button>
 </div>
 
-<div class="codes-list">
-    <h3 style="margin-bottom: 15px; color: #2a5298;">📋 Секретные коды</h3>
-
-    {% for p in participants %}
-        <div class="code-item">
-            <div class="participant-name">{{ p.name }}</div>
-            <div class="code">{{ p.secret_code }}</div>
-            <button class="copy-btn" onclick="copyMessage('{{ p.name }}', '{{ p.secret_code }}')">
-                📋 Скопировать
-            </button>
-        </div>
-    {% endfor %}
+<div id="codesList" data-room="{{ room.code }}" data-title="{{ room.title }}">
+  {% for p in participants %}
+  <div class="ticket reveal" style="--d:{{ loop.index0 * 0.05 }}s">
+    <div class="avatar av-{{ loop.index0 % 6 }}">{{ p.name[:1]|upper }}</div>
+    <div class="p-info"><div class="p-name">{{ p.name }}</div><div class="p-wishes">Получит код лично от организатора</div></div>
+    <div class="ticket-div"></div>
+    <div class="code-chip">{{ p.secret_code }}</div>
+    <button class="btn btn-green btn-sm js-copy-msg" data-name="{{ p.name }}" data-code="{{ p.secret_code }}">
+      <svg class="ic"><use href="#i-copy"/></svg> Скопировать
+    </button>
+  </div>
+  {% endfor %}
 </div>
 
-<div class="instructions">
-    <h3 style="color: #856404; margin-bottom: 10px;">💡 Как разослать:</h3>
-    <ol style="margin-left: 20px; color: #856404;">
-        <li>Нажмите "Скопировать" рядом с именем</li>
-        <li>Откройте чат с участником</li>
-        <li>Вставьте сообщение (Ctrl+V) и отправьте</li>
-    </ol>
-    <p style="margin-top: 15px; color: #856404;">
-        <strong>Важно:</strong> Не публикуйте коды в общий чат!
-    </p>
+<div class="paper tint-amber reveal">
+  <span class="kicker"><svg class="ic"><use href="#i-bell"/></svg> Правила рассылки</span>
+  <ol class="steps">
+    <li><b>Скопируйте</b> сообщение рядом с именем участника.</li>
+    <li><b>Откройте личный чат</b> с ним - Telegram, WhatsApp, VK.</li>
+    <li><b>Вставьте и отправьте.</b> Повторите для каждого.</li>
+  </ol>
+  <div class="notice notice-warn"><svg class="ic"><use href="#i-alert"/></svg><span><b>Важно:</b> не публикуйте коды в общий чат! Каждый должен знать только свой код.</span></div>
 </div>
 
-<div class="section" style="margin-top: 30px; background: #d1ecf1;">
-    <h3>🔗 Ссылка для участников:</h3>
-    <p style="word-break: break-all; font-family: monospace; background: white; padding: 10px; border-radius: 5px;">
-        {{ request.url_root }}room/{{ room.code }}/check
-    </p>
+<div class="paper tint-blue reveal">
+  <span class="kicker"><svg class="ic"><use href="#i-link"/></svg> Куда вводить код</span>
+  <div class="share-box">{{ request.url_root }}room/{{ room.code }}/check</div>
+  <button class="btn btn-pine btn-sm" data-copy="{{ request.url_root }}room/{{ room.code }}/check"><svg class="ic"><use href="#i-copy"/></svg> Скопировать ссылку</button>
 </div>
-
-<script>
-function copyMessage(name, code) {
-    const url = window.location.origin + '/room/{{ room.code }}/check';
-    const message = `Привет, ${name}! 🎅\n\nТы участвуешь в Тайном Санте "${{ room.title }}"!\nТвой секретный код: ${code}\n\nПерейди по ссылке и введи код, чтобы узнать, кому ты даришь подарок:\n${url}`;
-
-    navigator.clipboard.writeText(message).then(() => {
-        alert(`Сообщение для ${name} скопировано!`);
-    }).catch(() => {
-        const textarea = document.createElement('textarea');
-        textarea.value = message;
-        document.body.appendChild(textarea);
-        textarea.select();
-        document.execCommand('copy');
-        document.body.removeChild(textarea);
-        alert(`Сообщение для ${name} скопировано!`);
-    });
-}
-</script>
 {% endblock %}

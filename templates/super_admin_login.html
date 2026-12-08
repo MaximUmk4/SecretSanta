@@ -1,56 +1,32 @@
 {% extends "base.html" %}
-
 {% block title %}Вход в админ-панель{% endblock %}
+{% block hero_title %}Главная <em>админ-панель</em>{% endblock %}
+{% block hero_sub %}Доступ ко всем комнатам сайта{% endblock %}
 
 {% block extra_css %}
 <style>
-    .login-box {
-        max-width: 400px;
-        margin: 0 auto;
-        background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
-        padding: 30px;
-        border-radius: 15px;
-        color: white;
-    }
-    .login-box h2 { text-align: center; margin-bottom: 20px; }
-    .input-group { margin-bottom: 15px; }
-    .input-group label { display: block; margin-bottom: 5px; font-weight: bold; }
-    .input-group input {
-        padding: 12px;
-        border: none;
-        border-radius: 8px;
-        font-size: 16px;
-        width: 100%;
-    }
-    .login-box button {
-        width: 100%;
-        background: white;
-        color: #f57c00;
-        padding: 12px;
-        border: none;
-        border-radius: 8px;
-        font-size: 16px;
-        font-weight: bold;
-        cursor: pointer;
-    }
-    .login-box button:hover {
-        background: #f0f0f0;
-    }
-    .info-text { text-align: center; margin-top: 15px; font-size: 0.9em; opacity: 0.9; }
+.dark-card{max-width:460px;margin:0 auto 22px;border-radius:20px;padding:30px;color:var(--snow);
+  background:linear-gradient(160deg,var(--pine-500),var(--night-800) 75%);
+  border:1px solid rgba(255,200,87,.45);box-shadow:0 30px 70px rgba(0,0,0,.5)}
+.dark-card h2{font-family:var(--disp);color:var(--gold);margin-bottom:16px}
+.dark-card label{color:rgba(247,242,233,.85)}
+.dark-card input{background:rgba(255,255,255,.08);border:1.5px solid rgba(247,242,233,.25);color:var(--snow)}
+.dark-card input:focus{border-color:var(--gold);box-shadow:0 0 0 4px rgba(255,200,87,.2)}
+.dark-card .muted{color:rgba(247,242,233,.6)}
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="login-box">
-    <h2>🔐 Вход в админ-панель</h2>
-    <form method="POST" action="{{ url_for('super_admin_login') }}">
-        <div class="input-group">
-            <label for="password">Главный пароль администратора:</label>
-            <input type="password" id="password" name="password"
-                   placeholder="Введите пароль" required autocomplete="new-password">
-        </div>
-        <button type="submit">Войти</button>
-    </form>
-    <p class="info-text">Этот пароль даёт доступ ко всем комнатам сайта.</p>
+<div class="dark-card reveal">
+  <span class="kicker" style="color:var(--gold)"><svg class="ic"><use href="#i-shield"/></svg> Супер-админ</span>
+  <h2>Вход в админ-панель</h2>
+  <form method="POST" action="{{ url_for('super_admin_login') }}">
+    <div class="field">
+      <label for="password"><svg class="ic" style="color:var(--gold)"><use href="#i-key"/></svg> Главный пароль</label>
+      <input type="password" id="password" name="password" placeholder="Введите пароль" required autocomplete="new-password">
+    </div>
+    <button type="submit" class="btn btn-gold btn-block"><svg class="ic"><use href="#i-shield"/></svg> Войти</button>
+  </form>
+  <p class="muted mt">Этот пароль даёт доступ ко всем комнатам сайта сразу.</p>
 </div>
 {% endblock %}

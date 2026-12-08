@@ -1,326 +1,458 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}🎅 Тайный Санта 2026{% endblock %}</title>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-
-        body {
-            font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
-            background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
-            min-height: 100vh;
-            padding: 20px;
-            color: #2d3748;
-            position: relative;
-            overflow-x: hidden;
-        }
-
-        /* Анимированные снежинки */
-        .snowflakes {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 0;
-        }
-
-        .snowflake {
-            position: absolute;
-            top: -10px;
-            color: rgba(255, 255, 255, 0.6);
-            font-size: 1em;
-            animation: fall linear infinite;
-            user-select: none;
-        }
-
-        @keyframes fall {
-            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
-            100% { transform: translateY(100vh) rotate(360deg); opacity: 0.3; }
-        }
-
-        .container {
-            max-width: 950px;
-            margin: 0 auto;
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(20px);
-            border-radius: 24px;
-            padding: 40px;
-            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.4);
-            position: relative;
-            z-index: 1;
-            border: 1px solid rgba(255, 255, 255, 0.3);
-        }
-
-        .header {
-            text-align: center;
-            margin-bottom: 30px;
-        }
-
-        h1 {
-            font-family: 'Montserrat', sans-serif;
-            font-size: 2.8em;
-            font-weight: 800;
-            background: linear-gradient(135deg, #c62828 0%, #e53935 50%, #ff6f00 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            margin-bottom: 8px;
-            letter-spacing: -1px;
-        }
-
-        .subtitle {
-            color: #718096;
-            font-size: 1.1em;
-            margin-bottom: 20px;
-        }
-
-        .room-badge {
-            display: inline-block;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 8px 20px;
-            border-radius: 20px;
-            font-size: 0.9em;
-            font-weight: 600;
-            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
-        }
-
-        .room-badge-wrap { text-align: center; margin-bottom: 20px; }
-
-        .nav {
-            display: flex;
-            justify-content: center;
-            gap: 12px;
-            margin-bottom: 30px;
-            flex-wrap: wrap;
-        }
-
-        .nav a {
-            padding: 12px 24px;
-            background: #f7fafc;
-            color: #4a5568;
-            text-decoration: none;
-            border-radius: 12px;
-            font-weight: 700;
-            font-size: 0.95em;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            border: 2px solid transparent;
-        }
-
-        .nav a:hover {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
-        }
-
-        .nav a.active {
-            background: linear-gradient(135deg, #c62828 0%, #e53935 100%);
-            color: white;
-            box-shadow: 0 8px 25px rgba(198, 40, 40, 0.4);
-        }
-
-        .section {
-            margin-bottom: 25px;
-            padding: 25px;
-            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
-            border-radius: 16px;
-            border: 1px solid #e2e8f0;
-            transition: all 0.3s;
-        }
-
-        .section:hover {
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
-        }
-
-        h2 {
-            font-family: 'Montserrat', sans-serif;
-            color: #2d3748;
-            margin-bottom: 15px;
-            font-size: 1.5em;
-            font-weight: 700;
-        }
-
-        .flash-messages { margin-bottom: 20px; }
-
-        .flash {
-            padding: 16px 20px;
-            border-radius: 12px;
-            margin-bottom: 10px;
-            font-weight: 600;
-            animation: slideIn 0.4s ease;
-            border-left: 4px solid;
-        }
-
-        @keyframes slideIn {
-            from { opacity: 0; transform: translateX(-20px); }
-            to { opacity: 1; transform: translateX(0); }
-        }
-
-        .flash.success { background: #c6f6d5; color: #22543d; border-color: #38a169; }
-        .flash.error { background: #fed7d7; color: #742a2a; border-color: #e53e3e; }
-        .flash.info { background: #bee3f8; color: #2a4365; border-color: #3182ce; }
-
-        button, .btn {
-            padding: 14px 28px;
-            background: linear-gradient(135deg, #c62828 0%, #e53935 100%);
-            color: white;
-            border: none;
-            border-radius: 12px;
-            font-size: 16px;
-            cursor: pointer;
-            font-weight: 700;
-            font-family: 'Nunito', sans-serif;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            text-decoration: none;
-            display: inline-block;
-            box-shadow: 0 4px 15px rgba(198, 40, 40, 0.3);
-        }
-
-        button:hover, .btn:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 10px 30px rgba(198, 40, 40, 0.4);
-        }
-
-        button:active, .btn:active {
-            transform: translateY(-1px);
-        }
-
-        .btn-secondary {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
-        }
-
-        .btn-secondary:hover {
-            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
-        }
-
-        .btn-warning {
-            background: linear-gradient(135deg, #f6ad55 0%, #ed8936 100%);
-            box-shadow: 0 4px 15px rgba(237, 137, 54, 0.3);
-        }
-
-        .btn-warning:hover {
-            box-shadow: 0 10px 30px rgba(237, 137, 54, 0.4);
-        }
-
-        input, textarea {
-            padding: 14px 18px;
-            border: 2px solid #e2e8f0;
-            border-radius: 12px;
-            font-size: 16px;
-            width: 100%;
-            font-family: 'Nunito', sans-serif;
-            transition: all 0.3s;
-            background: white;
-        }
-
-        input:focus, textarea:focus {
-            outline: none;
-            border-color: #667eea;
-            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
-        }
-
-        textarea { resize: vertical; min-height: 100px; }
-
-        .global-nav {
-            text-align: center;
-            margin-bottom: 20px;
-            font-size: 0.9em;
-        }
-
-        .global-nav a {
-            color: #718096;
-            text-decoration: none;
-            margin: 0 10px;
-            font-weight: 600;
-            transition: color 0.3s;
-        }
-
-        .global-nav a:hover { color: #c62828; }
-
-        .input-group { margin-bottom: 18px; }
-        .input-group label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: 700;
-            color: #4a5568;
-            font-size: 0.95em;
-        }
-
-        @media (max-width: 600px) {
-            .container { padding: 25px; border-radius: 20px; }
-            h1 { font-size: 2em; }
-            .nav { gap: 8px; }
-            .nav a { padding: 10px 16px; font-size: 0.85em; }
-        }
-    </style>
-    {% block extra_css %}{% endblock %}
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Тайный Санта 2026{% endblock %}</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Manrope:wght@400;500;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js');</script>
+<style>
+:root{
+  --night-900:#071310; --night-800:#0b1d18; --night-700:#10281f; --pine-600:#173a2c; --pine-500:#1e4d38;
+  --holly:#2fd08c; --frost:#6fd6ff; --santa:#ff4757; --santa-deep:#d92332; --gold:#ffc857; --amber:#f59e0b;
+  --snow:#f7f2e9; --snow-2:#efe7d8; --paper:#fffdf6; --ink:#22302a; --ink-soft:#63705f;
+  --success:#2fd08c; --warning:#ffb020; --danger:#ff4757; --info:#6fd6ff;
+  --line:rgba(247,242,233,.14); --line-ink:rgba(34,48,42,.14);
+  --disp:'Unbounded',system-ui,sans-serif; --body:'Manrope',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--body); color:var(--snow); min-height:100vh; overflow-x:hidden;
+  background:
+    radial-gradient(1100px 600px at 15% -10%, rgba(47,208,140,.16), transparent 60%),
+    radial-gradient(900px 500px at 85% -5%, rgba(111,214,255,.12), transparent 60%),
+    radial-gradient(1000px 700px at 50% 115%, rgba(217,35,50,.18), transparent 60%),
+    linear-gradient(180deg,var(--night-900),var(--night-800) 45%,#0a1a14);
+  background-attachment:fixed;
+}
+/* ---- фон: aurora + звёзды + снег + зерно ---- */
+.aurora{position:fixed;inset:-25%;z-index:0;pointer-events:none;filter:blur(70px);opacity:.55}
+.aurora i{position:absolute;border-radius:50%;mix-blend-mode:screen}
+.aurora i:nth-child(1){width:46vw;height:46vw;left:6%;top:4%;background:radial-gradient(circle,rgba(47,208,140,.5),transparent 65%);animation:drift1 26s ease-in-out infinite alternate}
+.aurora i:nth-child(2){width:38vw;height:38vw;right:4%;top:12%;background:radial-gradient(circle,rgba(111,214,255,.42),transparent 65%);animation:drift2 32s ease-in-out infinite alternate}
+.aurora i:nth-child(3){width:42vw;height:42vw;left:32%;bottom:-6%;background:radial-gradient(circle,rgba(255,71,87,.36),transparent 65%);animation:drift1 38s ease-in-out infinite alternate-reverse}
+@keyframes drift1{to{transform:translate(9vw,6vh) scale(1.15)}}
+@keyframes drift2{to{transform:translate(-8vw,9vh) scale(.9)}}
+.stars{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;
+  background-image:radial-gradient(1px 1px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 90px 120px,rgba(255,255,255,.8),transparent),radial-gradient(1.5px 1.5px at 160px 60px,rgba(255,200,87,.9),transparent),radial-gradient(1px 1px at 220px 180px,#fff,transparent);
+  background-size:260px 260px;animation:twinkle 7s ease-in-out infinite alternate}
+@keyframes twinkle{to{opacity:.25}}
+#snow{position:fixed;inset:0;z-index:0;pointer-events:none}
+body::after{content:"";position:fixed;inset:0;z-index:5;pointer-events:none;opacity:.05;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* ---- скроллбар ---- */
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:var(--night-800)}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--pine-500),var(--holly));border-radius:8px;border:2px solid var(--night-800)}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--gold),var(--amber))}
+*{scrollbar-width:thin;scrollbar-color:var(--holly) var(--night-800)}
+/* ---- шапка ---- */
+.topbar{position:fixed;top:0;left:0;right:0;z-index:50;background:rgba(7,19,16,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);transition:box-shadow .3s,background .3s}
+.topbar.scrolled{background:rgba(7,19,16,.92);box-shadow:0 12px 34px rgba(0,0,0,.45)}
+.topbar-inner{max-width:1080px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--snow);font-family:var(--disp);font-weight:700;font-size:1.02rem;letter-spacing:.02em}
+.brand .ic{width:26px;height:26px;color:var(--santa)}
+.brand b{color:var(--gold)}
+.room-chip{font-family:var(--mono);font-size:.74rem;color:var(--frost);background:rgba(111,214,255,.1);border:1px dashed rgba(111,214,255,.4);padding:5px 10px;border-radius:999px;white-space:nowrap}
+.topnav{display:flex;gap:6px;margin-left:auto;overflow-x:auto;max-width:100%;padding-bottom:2px}
+.topnav a{color:rgba(247,242,233,.78);text-decoration:none;font-weight:700;font-size:.86rem;padding:8px 13px;border-radius:10px;white-space:nowrap;transition:.25s;border:1px solid transparent}
+.topnav a:hover{color:var(--snow);background:rgba(47,208,140,.14);border-color:rgba(47,208,140,.3)}
+.topnav a.active{color:var(--night-900);background:linear-gradient(135deg,var(--gold),var(--amber));box-shadow:0 6px 16px rgba(245,158,11,.35)}
+.topnav a.admin-link{color:var(--gold);border-color:rgba(255,200,87,.4)}
+.topnav a.admin-link:hover{background:rgba(255,200,87,.15)}
+/* ---- каркас ---- */
+.shell{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:104px 20px 70px}
+.hero{text-align:center;margin-bottom:34px}
+.hero .kicker{display:inline-flex;align-items:center;gap:8px;font-size:.72rem;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:var(--holly);background:rgba(47,208,140,.1);border:1px solid rgba(47,208,140,.3);padding:7px 14px;border-radius:999px;margin-bottom:16px}
+.hero h1{font-family:var(--disp);font-weight:900;font-size:clamp(1.9rem,5vw,3.2rem);line-height:1.12;color:var(--snow);text-shadow:0 4px 30px rgba(47,208,140,.25)}
+.hero h1 em{font-style:normal;color:var(--santa);text-shadow:0 4px 26px rgba(255,71,87,.45)}
+.hero p{margin-top:12px;color:rgba(247,242,233,.7);font-size:1.02rem}
+/* ---- бумажные карточки ---- */
+.paper{position:relative;background:linear-gradient(180deg,var(--paper),var(--snow));color:var(--ink);border-radius:20px;border:1px solid rgba(34,48,42,.1);box-shadow:0 24px 60px rgba(0,0,0,.4);padding:26px;margin-bottom:22px;overflow:hidden}
+.paper::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,var(--santa),var(--gold) 45%,var(--holly))}
+.paper.tint-green{background:linear-gradient(180deg,#eefaf2,#e2f5e9)}
+.paper.tint-amber{background:linear-gradient(180deg,#fff7e3,#ffefc9)}
+.paper.tint-red{background:linear-gradient(180deg,#fdeeee,#fadcdc)}
+.paper.tint-blue{background:linear-gradient(180deg,#eaf6fd,#dceffa)}
+.kicker{display:inline-flex;align-items:center;gap:7px;font-size:.68rem;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--santa-deep);margin-bottom:10px}
+.kicker .ic{width:15px;height:15px}
+.paper h2{font-family:var(--disp);font-weight:700;font-size:1.32rem;color:var(--ink);margin-bottom:10px;line-height:1.3}
+.paper h3{font-family:var(--disp);font-weight:700;font-size:1.02rem;color:var(--ink);margin-bottom:10px}
+.paper p{color:var(--ink-soft);line-height:1.6}
+.paper a{color:var(--santa-deep);font-weight:700}
+.muted{color:var(--ink-soft);font-size:.92rem}
+/* ---- статистика ---- */
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px}
+.stat-card{position:relative;border-radius:18px;padding:22px 20px;border:1px solid var(--line);background:linear-gradient(160deg,rgba(30,77,56,.75),rgba(11,29,24,.9));overflow:hidden;transition:transform .3s,box-shadow .3s}
+.stat-card:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(0,0,0,.4)}
+.stat-card::after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;filter:blur(30px);opacity:.5}
+.stat-card.c-holly::after{background:var(--holly)} .stat-card.c-gold::after{background:var(--gold)} .stat-card.c-frost::after{background:var(--frost)}
+.stat-card .ic{width:22px;height:22px;margin-bottom:12px}
+.stat-card.c-holly .ic{color:var(--holly)} .stat-card.c-gold .ic{color:var(--gold)} .stat-card.c-frost .ic{color:var(--frost)}
+.stat-num{font-family:var(--disp);font-weight:900;font-size:clamp(1.5rem,3.4vw,2.2rem);color:var(--snow);line-height:1.1}
+.stat-label{margin-top:6px;font-size:.8rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(247,242,233,.6)}
+/* ---- кнопки ---- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:13px 24px;border:none;border-radius:12px;font-family:var(--body);font-weight:800;font-size:.95rem;cursor:pointer;text-decoration:none;transition:transform .2s,box-shadow .2s,filter .2s;color:#fff;background:linear-gradient(135deg,#ff5a63,var(--santa-deep));box-shadow:0 10px 26px rgba(217,35,50,.35)}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.07);box-shadow:0 14px 32px rgba(217,35,50,.45)}
+.btn:active{transform:scale(.97)}
+.btn .ic{width:18px;height:18px}
+.btn-gold{background:linear-gradient(135deg,#ffd479,#f0a51f);color:#3a2a05;box-shadow:0 10px 26px rgba(240,165,31,.35)}
+.btn-gold:hover{box-shadow:0 14px 32px rgba(240,165,31,.45)}
+.btn-pine{background:linear-gradient(135deg,var(--pine-500),var(--pine-600));color:var(--snow);border:1px solid rgba(47,208,140,.4);box-shadow:0 10px 26px rgba(23,58,44,.5)}
+.btn-green{background:linear-gradient(135deg,#3ce09a,#1fa86c);color:#04281a;box-shadow:0 10px 26px rgba(47,208,140,.35)}
+.btn-danger{background:linear-gradient(135deg,#ff5a63,#b01e2c);box-shadow:0 10px 26px rgba(176,30,44,.4)}
+.btn-ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line-ink);box-shadow:none}
+.btn-ghost:hover{background:rgba(34,48,42,.06);box-shadow:none}
+.btn-sm{padding:9px 15px;font-size:.82rem;border-radius:10px}
+.btn-block{width:100%}
+.btn.ok{background:linear-gradient(135deg,#3ce09a,#1fa86c)!important;color:#04281a!important}
+.btn-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+/* ---- формы ---- */
+.field{margin-bottom:16px}
+.field label{display:flex;align-items:center;gap:7px;font-weight:800;font-size:.86rem;color:var(--ink);margin-bottom:7px}
+.field label .ic{width:15px;height:15px;color:var(--santa-deep)}
+.field input,.field textarea,.toolbar input,.toolbar select{width:100%;padding:13px 15px;border-radius:12px;border:1.5px solid #d8cdb8;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:.98rem;transition:border-color .2s,box-shadow .2s}
+.field textarea{min-height:96px;resize:vertical}
+.field input:focus,.field textarea:focus,.toolbar input:focus,.toolbar select:focus{outline:none;border-color:var(--holly);box-shadow:0 0 0 4px rgba(47,208,140,.22)}
+.field input::placeholder,.field textarea::placeholder{color:#a99f8c}
+/* ---- списки участников ---- */
+.p-row{display:flex;align-items:center;gap:14px;background:var(--paper);border:1px solid var(--line-ink);border-radius:14px;padding:14px 16px;margin-bottom:10px;transition:transform .2s,box-shadow .2s}
+.p-row:hover{transform:translateX(4px);box-shadow:0 8px 20px rgba(34,48,42,.12)}
+.avatar{flex:none;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--disp);font-weight:700;font-size:.9rem;color:#fff}
+.av-0{background:linear-gradient(135deg,#ff5a63,#b01e2c)} .av-1{background:linear-gradient(135deg,#3ce09a,#177a4e)}
+.av-2{background:linear-gradient(135deg,#ffd479,#c77f0a);color:#3a2a05} .av-3{background:linear-gradient(135deg,#7dd8ff,#1f7fb0)}
+.av-4{background:linear-gradient(135deg,#c084fc,#7c3aed)} .av-5{background:linear-gradient(135deg,#f4efe4,#b8ad97);color:#3a2a05}
+.p-info{flex:1;min-width:0}
+.p-name{font-weight:800;color:var(--ink);font-size:1.02rem}
+.p-wishes{color:var(--ink-soft);font-size:.88rem;margin-top:3px;line-height:1.5}
+.list-empty{text-align:center;color:var(--ink-soft);font-style:italic;padding:22px}
+/* ---- билеты с кодами ---- */
+.ticket{display:flex;align-items:center;gap:16px;background:var(--paper);border:1.5px dashed #c9bda6;border-radius:16px;padding:16px 18px;margin-bottom:12px;position:relative;transition:transform .2s,box-shadow .2s}
+.ticket:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(34,48,42,.16)}
+.ticket-div{align-self:stretch;border-left:2px dashed #d8cdb8}
+.code-chip{font-family:var(--mono);font-weight:700;font-size:1.05rem;letter-spacing:.18em;color:var(--gold);background:var(--night-700);border:1px dashed rgba(255,200,87,.55);padding:9px 14px;border-radius:10px;white-space:nowrap}
+/* ---- бейджи / шаги / заметки ---- */
+.badge{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;font-size:.76rem;font-weight:800}
+.badge-success{background:rgba(47,208,140,.16);color:#177a4e;border:1px solid rgba(47,208,140,.4)}
+.badge-warning{background:rgba(255,176,32,.16);color:#96660a;border:1px solid rgba(255,176,32,.45)}
+.badge-danger{background:rgba(255,71,87,.14);color:#b01e2c;border:1px solid rgba(255,71,87,.4)}
+.badge-info{background:rgba(111,214,255,.14);color:#1f7fb0;border:1px solid rgba(111,214,255,.4)}
+.steps{list-style:none;counter-reset:s;margin:14px 0}
+.steps li{counter-increment:s;position:relative;padding:0 0 18px 52px;color:var(--ink-soft);line-height:1.55}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--disp);font-weight:700;color:#3a2a05;background:linear-gradient(135deg,#ffd479,#f0a51f);box-shadow:0 6px 14px rgba(240,165,31,.35)}
+.steps li::after{content:"";position:absolute;left:17px;top:40px;bottom:2px;border-left:2px dashed #d8cdb8}
+.steps li:last-child::after{display:none}
+.steps li b{color:var(--ink)}
+.notice{display:flex;gap:11px;align-items:flex-start;border-radius:12px;padding:14px 16px;font-size:.9rem;line-height:1.55;margin-top:14px}
+.notice .ic{width:18px;height:18px;flex:none;margin-top:2px}
+.notice-warn{background:rgba(255,176,32,.14);color:#96660a;border:1px solid rgba(255,176,32,.4)}
+.notice-ok{background:rgba(47,208,140,.14);color:#177a4e;border:1px solid rgba(47,208,140,.4)}
+.share-box{font-family:var(--mono);font-size:.86rem;background:var(--night-700);color:var(--frost);border:1px dashed rgba(111,214,255,.45);border-radius:12px;padding:13px 15px;word-break:break-all;margin:12px 0}
+/* ---- результат / раскрытие ---- */
+.reveal-card{position:relative;border-radius:22px;padding:36px 28px;text-align:center;color:var(--snow);background:linear-gradient(160deg,var(--pine-500),var(--night-800) 70%);border:1px solid rgba(255,200,87,.4);box-shadow:0 30px 70px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.12);overflow:hidden;margin-bottom:22px}
+.reveal-card::before{content:"";position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent 0 70%,rgba(255,200,87,.14) 80%,transparent 90%);animation:spin 14s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.reveal-card>*{position:relative}
+.reveal-card .kicker{color:var(--gold)}
+.receiver-name{font-family:var(--disp);font-weight:900;font-size:clamp(2rem,6vw,3.4rem);color:var(--gold);text-shadow:0 6px 34px rgba(255,200,87,.4);margin:14px 0;line-height:1.15}
+.wishes-box{background:var(--paper);color:var(--ink);border:3px solid var(--gold);border-radius:16px;padding:22px;text-align:left;margin-top:20px;animation:unfold .5s ease}
+@keyframes unfold{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+.wishes-box h4{font-family:var(--disp);color:var(--santa-deep);margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.wishes-box p{font-size:1.05rem;line-height:1.65;color:var(--ink)}
+/* ---- админ-панель ---- */
+.admin-banner{position:relative;border-radius:22px;padding:32px 28px;margin-bottom:24px;color:var(--snow);background:linear-gradient(135deg,var(--pine-500),#0e3a2a 55%,var(--night-800));border:1px solid rgba(47,208,140,.35);overflow:hidden}
+.admin-banner::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(255,200,87,.35),transparent 70%);filter:blur(20px)}
+.admin-banner h2{font-family:var(--disp);font-weight:900;font-size:clamp(1.4rem,3.6vw,2rem);color:var(--gold);margin-bottom:8px}
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.toolbar input{flex:1;min-width:200px}
+.toolbar select{width:auto;min-width:170px;cursor:pointer}
+.toolbar .count{font-family:var(--mono);font-size:.82rem;color:var(--holly);white-space:nowrap}
+.rooms-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.room-card{background:linear-gradient(180deg,var(--paper),var(--snow));color:var(--ink);border-radius:18px;border:1px solid var(--line-ink);padding:20px;transition:transform .25s,box-shadow .25s;position:relative;overflow:hidden}
+.room-card::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--holly),var(--frost))}
+.room-card:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(0,0,0,.4)}
+.room-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:14px}
+.room-title{font-family:var(--disp);font-weight:700;font-size:1.05rem;color:var(--ink)}
+.room-code{font-family:var(--mono);font-size:.72rem;background:var(--night-700);color:var(--frost);padding:4px 9px;border-radius:8px;white-space:nowrap}
+.room-stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.mini-stat{background:rgba(34,48,42,.06);border-radius:10px;padding:8px 12px;font-size:.78rem;color:var(--ink-soft)}
+.mini-stat b{display:block;font-family:var(--disp);font-size:.95rem;color:var(--ink)}
+/* ---- flash / toast / modal ---- */
+.flash{display:flex;align-items:flex-start;gap:11px;border-radius:14px;padding:15px 17px;margin-bottom:14px;font-weight:700;font-size:.94rem;line-height:1.5;border:1px solid;position:relative;transition:opacity .35s,transform .35s}
+.flash .ic{width:19px;height:19px;flex:none;margin-top:1px}
+.flash-x{margin-left:auto;background:none;border:none;color:inherit;cursor:pointer;opacity:.6;font-size:1.1rem;line-height:1;padding:2px}
+.flash-x:hover{opacity:1}
+.flash.out{opacity:0;transform:translateY(-8px)}
+.flash.success{background:rgba(47,208,140,.14);color:#8ef0c0;border-color:rgba(47,208,140,.45)}
+.flash.error{background:rgba(255,71,87,.14);color:#ffb3ba;border-color:rgba(255,71,87,.45)}
+.flash.info{background:rgba(111,214,255,.12);color:#bfe9ff;border-color:rgba(111,214,255,.4)}
+#toasts{position:fixed;right:18px;bottom:18px;z-index:110;display:flex;flex-direction:column;gap:10px}
+.toast{display:flex;align-items:center;gap:10px;background:var(--night-700);color:var(--snow);border:1px solid rgba(47,208,140,.5);border-radius:12px;padding:13px 17px;font-weight:700;font-size:.9rem;box-shadow:0 16px 40px rgba(0,0,0,.5);opacity:0;transform:translateY(12px);transition:.3s}
+.toast.in{opacity:1;transform:none}
+.toast .ic{width:17px;height:17px;color:var(--holly)}
+.modal{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(7,19,16,.75);backdrop-filter:blur(6px)}
+.modal[hidden]{display:none}
+.modal-box{width:min(440px,100%);background:linear-gradient(180deg,var(--paper),var(--snow));color:var(--ink);border-radius:20px;padding:28px;text-align:center;box-shadow:0 40px 90px rgba(0,0,0,.6);animation:unfold .3s ease}
+.modal-box .ic{width:40px;height:40px;color:var(--santa-deep);margin-bottom:12px}
+.modal-box h3{font-family:var(--disp);margin-bottom:10px}
+.modal-box p{color:var(--ink-soft);line-height:1.55;margin-bottom:20px}
+/* ---- анимации появления ---- */
+.js .reveal{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease;transition-delay:var(--d,0s)}
+.js .reveal.in{opacity:1;transform:none}
+.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.center{text-align:center}
+.mt{margin-top:18px}
+@media (max-width:760px){
+  .stat-grid{grid-template-columns:1fr}
+  .rooms-grid{grid-template-columns:1fr}
+  .topbar-inner{padding:10px 14px}
+  .topnav{margin-left:0;width:100%}
+  .shell{padding-top:132px}
+  .ticket{flex-wrap:wrap}
+  .ticket-div{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .js .reveal{opacity:1;transform:none}
+}
+</style>
+{% block extra_css %}{% endblock %}
 </head>
 <body>
-    <div class="snowflakes" id="snowflakes"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-gift" viewBox="0 0 24 24"><path d="M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8c-2 0-4-1-4-3s3-2 4 3c1-5 4-4 4-3s-2 3-4 3"/></symbol>
+<symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 2v20M3 7l18 10M21 7L3 17"/></symbol>
+<symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 3l5 6h-3l4 5h-4l3 4H7l3-4H6l4-5H7zM12 18v3"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 3H4zM10 21h4"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="14" r="3"/><path d="M10.5 11.5L20 2M17 5l3 3M14 8l2 2"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M4 20c0-3 2-5 5-5s5 2 5 5M16 8a3 3 0 0 1 0 6M17 15c2 0 4 2 4 5"/></symbol>
+<symbol id="i-dice" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="15" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="9" r="1.2" fill="currentColor" stroke="none"/><circle cx="9" cy="15" r="1.2" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4h-4"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V5h6v2M6 7l1 14h10l1-14M10 11v6M14 11v6"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 7"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></symbol>
+<symbol id="i-wallet" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 14h2"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+<symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18h.01"/></symbol>
+<symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z"/></symbol>
+</defs></svg>
 
-    <div class="container">
-        <div class="global-nav">
-            <a href="{{ url_for('new_room') }}">➕ Создать комнату</a>
-            {% if session.get('super_admin') %}
-            <a href="{{ url_for('super_admin') }}" style="color: #ed8936;">⚙️ Админ-панель</a>
-            {% endif %}
-        </div>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="stars" aria-hidden="true"></div>
+<canvas id="snow" aria-hidden="true"></canvas>
 
-        <div class="header">
-            <h1>🎅 Тайный Санта 2026</h1>
-            <p class="subtitle">✨ Волшебный обмен новогодними подарками</p>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="{{ url_for('index') }}"><svg class="ic"><use href="#i-gift"/></svg>Тайный&nbsp;<b>Санта</b></a>
+    {% if room %}<span class="room-chip">/room/{{ room.code }}</span>{% endif %}
+    <nav class="topnav">
+      {% if room %}
+      <a href="{{ url_for('room_home', room_code=room.code) }}" class="{{ 'active' if request.endpoint == 'room_home' }}">Главная</a>
+      <a href="{{ url_for('participants', room_code=room.code) }}" class="{{ 'active' if request.endpoint == 'participants' }}">Участники</a>
+      <a href="{{ url_for('check', room_code=room.code) }}" class="{{ 'active' if request.endpoint == 'check' }}">Узнать результат</a>
+      {% endif %}
+      <a href="{{ url_for('new_room') }}"><svg class="ic" style="width:14px;height:14px;vertical-align:-2px"><use href="#i-plus"/></svg> Комната</a>
+      {% if session.get('super_admin') %}
+      <a href="{{ url_for('super_admin') }}" class="admin-link {{ 'active' if request.endpoint == 'super_admin' }}"><svg class="ic" style="width:14px;height:14px;vertical-align:-2px"><use href="#i-shield"/></svg> Админ</a>
+      {% endif %}
+    </nav>
+  </div>
+</header>
 
-            {% if room %}
-            <div class="room-badge-wrap">
-                <span class="room-badge">🔗 {{ room.title }}</span>
-            </div>
-            {% endif %}
-        </div>
+<main class="shell">
+  <div class="hero reveal">
+    <span class="kicker"><svg class="ic" style="width:14px;height:14px"><use href="#i-snow"/></svg> Новогодняя почта · 2026</span>
+    <h1>{% block hero_title %}Тайный <em>Санта</em>{% endblock %}</h1>
+    <p>{% block hero_sub %}Анонимный обмен подарками - тепло, секретно и по-настоящему волшебно{% endblock %}</p>
+  </div>
 
-        {% if room %}
-        <nav class="nav">
-            <a href="{{ url_for('room_home', room_code=room.code) }}" class="{{ 'active' if request.endpoint == 'room_home' }}">🏠 Главная</a>
-            <a href="{{ url_for('participants', room_code=room.code) }}" class="{{ 'active' if request.endpoint == 'participants' }}">👥 Участники</a>
-            <a href="{{ url_for('check', room_code=room.code) }}" class="{{ 'active' if request.endpoint == 'check' }}">🎁 Мой подарок</a>
-        </nav>
-        {% endif %}
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+      <div class="flash {{ category }} reveal in" role="status">
+        <svg class="ic"><use href="#i-{{ 'check' if category == 'success' else ('alert' if category == 'error' else 'bell') }}"/></svg>
+        <span>{{ message }}</span>
+        <button class="flash-x" type="button" aria-label="Закрыть">×</button>
+      </div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
 
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                <div class="flash-messages">
-                    {% for category, message in messages %}
-                        <div class="flash {{ category }}">{{ message }}</div>
-                    {% endfor %}
-                </div>
-            {% endif %}
-        {% endwith %}
+  {% block content %}{% endblock %}
+</main>
 
-        {% block content %}{% endblock %}
+<div id="toasts" aria-live="polite"></div>
+<div class="modal" id="confirmModal" hidden>
+  <div class="modal-box">
+    <svg class="ic"><use href="#i-alert"/></svg>
+    <h3>Подтвердите действие</h3>
+    <p id="cmText"></p>
+    <div class="btn-row" style="justify-content:center">
+      <button class="btn btn-ghost" id="cmCancel" type="button">Отмена</button>
+      <button class="btn btn-danger" id="cmOk" type="button">Подтвердить</button>
     </div>
+  </div>
+</div>
 
-    <script>
-        // Создаём снежинки
-        const snowflakesContainer = document.getElementById('snowflakes');
-        const snowflakeChars = ['❄', '❅', '❆', '✦', '✧'];
-
-        for (let i = 0; i < 30; i++) {
-            const snowflake = document.createElement('div');
-            snowflake.className = 'snowflake';
-            snowflake.textContent = snowflakeChars[Math.floor(Math.random() * snowflakeChars.length)];
-            snowflake.style.left = Math.random() * 100 + '%';
-            snowflake.style.fontSize = (Math.random() * 1.5 + 0.5) + 'em';
-            snowflake.style.animationDuration = (Math.random() * 10 + 8) + 's';
-            snowflake.style.animationDelay = Math.random() * 10 + 's';
-            snowflake.style.opacity = Math.random() * 0.6 + 0.2;
-            snowflakesContainer.appendChild(snowflake);
-        }
-    </script>
+<script>
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s)},$$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* снег */
+var cv=$('#snow');
+if(cv&&cv.getContext){
+  var ctx=cv.getContext('2d'),W=0,H=0,flakes=[],raf=null,dpr=Math.min(window.devicePixelRatio||1,1.5);
+  var size=function(){W=window.innerWidth;H=window.innerHeight;cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0);};
+  var make=function(){var n=Math.min(130,Math.round(W/12));flakes=[];for(var i=0;i<n;i++)flakes.push({x:Math.random()*W,y:Math.random()*H,r:.8+Math.random()*2.3,s:.25+Math.random()*.7,w:Math.random()*6.28,o:.22+Math.random()*.5});};
+  var paint=function(){ctx.clearRect(0,0,W,H);ctx.fillStyle='#f4efe4';for(var i=0;i<flakes.length;i++){var f=flakes[i];ctx.globalAlpha=f.o;ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,6.283);ctx.fill();}ctx.globalAlpha=1;};
+  var tick=function(){for(var i=0;i<flakes.length;i++){var f=flakes[i];f.y+=f.s;f.w+=.008;f.x+=Math.sin(f.w)*.4;if(f.y>H+4){f.y=-4;f.x=Math.random()*W;}}paint();raf=requestAnimationFrame(tick);};
+  size();make();
+  if(reduced){paint();}else{tick();}
+  window.addEventListener('resize',function(){size();make();if(reduced)paint();});
+  document.addEventListener('visibilitychange',function(){if(document.hidden){if(raf){cancelAnimationFrame(raf);raf=null;}}else if(!raf&&!reduced){tick();}});
+}
+/* шапка */
+var tb=$('.topbar');
+window.addEventListener('scroll',function(){tb.classList.toggle('scrolled',window.scrollY>8);},{passive:true});
+/* появление */
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.08});
+  $$('.reveal').forEach(function(el){io.observe(el);});
+}else{$$('.reveal').forEach(function(el){el.classList.add('in');});}
+/* счётчики */
+$$('[data-count]').forEach(function(el){
+  var target=parseFloat(el.getAttribute('data-count'))||0;
+  var fmt=function(n){return n.toLocaleString('ru-RU');};
+  if(reduced){el.textContent=fmt(target);return;}
+  var t0=performance.now(),dur=900;
+  var step=function(t){var p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3);el.textContent=fmt(Math.round(target*e));if(p<1)requestAnimationFrame(step);};
+  requestAnimationFrame(step);
+});
+/* flash */
+$$('.flash').forEach(function(f){
+  var kill=function(){f.classList.add('out');setTimeout(function(){f.remove();},380);};
+  var x=f.querySelector('.flash-x');if(x)x.addEventListener('click',kill);
+  setTimeout(kill,9000);
+});
+/* toast */
+var toast=function(msg,type){
+  var box=$('#toasts');if(!box)return;
+  var t=document.createElement('div');t.className='toast';
+  t.innerHTML='<svg class="ic"><use href="#i-'+(type==='error'?'alert':'check')+'"/></svg><span></span>';
+  t.querySelector('span').textContent=msg;box.appendChild(t);
+  requestAnimationFrame(function(){t.classList.add('in');});
+  setTimeout(function(){t.classList.remove('in');setTimeout(function(){t.remove();},320);},2600);
+};
+var fallbackCopy=function(txt){var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(e){}document.body.removeChild(ta);};
+/* копирование ссылки */
+$$('[data-copy]').forEach(function(b){
+  b.addEventListener('click',function(){
+    var txt=b.getAttribute('data-copy');
+    var done=function(){b.classList.add('ok');var old=b.innerHTML;b.innerHTML='<svg class="ic"><use href="#i-check"/></svg> Скопировано';setTimeout(function(){b.classList.remove('ok');b.innerHTML=old;},1800);toast('Ссылка скопирована');};
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,function(){fallbackCopy(txt);done();});}else{fallbackCopy(txt);done();}
+  });
+});
+/* копирование сообщения с кодом */
+var list=$('#codesList');
+if(list){
+  var roomCode=list.getAttribute('data-room'),roomTitle=list.getAttribute('data-title');
+  $$('.js-copy-msg').forEach(function(b){
+    b.addEventListener('click',function(){
+      var name=b.getAttribute('data-name'),code=b.getAttribute('data-code');
+      var url=location.origin+'/room/'+roomCode+'/check';
+      var msg='Привет, '+name+'! 🎅\n\nТы участвуешь в Тайном Санте «'+roomTitle+'»!\nТвой секретный код: '+code+'\n\nПерейди по ссылке и введи код, чтобы узнать, кому ты даришь подарок:\n'+url;
+      var done=function(){b.classList.add('ok');var old=b.innerHTML;b.innerHTML='<svg class="ic"><use href="#i-check"/></svg> Готово';setTimeout(function(){b.classList.remove('ok');b.innerHTML=old;},1800);toast('Сообщение для '+name+' скопировано');};
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(msg).then(done,function(){fallbackCopy(msg);done();});}else{fallbackCopy(msg);done();}
+    });
+  });
+}
+/* живой поиск по спискам */
+$$('input[data-search]').forEach(function(inp){
+  var rows=$$(inp.getAttribute('data-search')+' .p-row');
+  var empty=$(inp.getAttribute('data-search')+' .list-empty');
+  inp.addEventListener('input',function(){
+    var q=inp.value.trim().toLowerCase(),n=0;
+    rows.forEach(function(r){var hit=!q||(r.getAttribute('data-name')||'').toLowerCase().indexOf(q)>-1;r.style.display=hit?'':'none';if(hit)n++;});
+    if(empty)empty.style.display=n?'none':'';
+  });
+});
+/* админ-панель: поиск / фильтр / сортировка */
+var grid=$('#roomsGrid');
+if(grid){
+  var search=$('#roomSearch'),filter=$('#roomFilter'),sort=$('#roomSort'),count=$('#roomCount'),empty=$('#roomsEmpty');
+  var apply=function(){
+    var q=(search.value||'').trim().toLowerCase(),f=filter.value,s=sort.value;
+    var cards=$$('.room-card');
+    var vis=cards.filter(function(c){
+      var okQ=!q||(c.getAttribute('data-title')||'').toLowerCase().indexOf(q)>-1||(c.getAttribute('data-code')||'').indexOf(q)>-1;
+      var okF=f==='all'||(f==='drawn'?c.getAttribute('data-drawn')==='1':c.getAttribute('data-drawn')==='0');
+      return okQ&&okF;
+    });
+    vis.sort(function(a,b){
+      if(s==='count')return (+b.getAttribute('data-count'))-(+a.getAttribute('data-count'));
+      if(s==='name')return (a.getAttribute('data-title')||'').localeCompare(b.getAttribute('data-title')||'','ru');
+      return (+b.getAttribute('data-created'))-(+a.getAttribute('data-created'));
+    });
+    cards.forEach(function(c){c.style.display=vis.indexOf(c)>-1?'':'none';});
+    vis.forEach(function(c){grid.appendChild(c);});
+    if(count)count.textContent=vis.length;
+    if(empty)empty.style.display=vis.length?'none':'';
+  };
+  [search,filter,sort].forEach(function(el){if(el)el.addEventListener('input',apply);});
+  apply();
+}
+/* модальное подтверждение */
+var modal=$('#confirmModal'),cmText=$('#cmText'),cmOk=$('#cmOk'),cmCancel=$('#cmCancel'),pending=null;
+var openConfirm=function(msg,onOk){pending=onOk;cmText.textContent=msg;modal.hidden=false;cmOk.focus();};
+var closeConfirm=function(){modal.hidden=true;pending=null;};
+cmOk.addEventListener('click',function(){var fn=pending;closeConfirm();if(fn)fn();});
+cmCancel.addEventListener('click',closeConfirm);
+modal.addEventListener('click',function(e){if(e.target===modal)closeConfirm();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!modal.hidden)closeConfirm();});
+document.addEventListener('submit',function(e){
+  var f=e.target.closest?e.target.closest('form[data-confirm]'):null;
+  if(!f||f.getAttribute('data-confirmed'))return;
+  e.preventDefault();
+  openConfirm(f.getAttribute('data-confirm'),function(){f.setAttribute('data-confirmed','1');f.submit();});
+});
+document.addEventListener('click',function(e){
+  var a=e.target.closest?e.target.closest('a[data-confirm]'):null;
+  if(!a)return;
+  e.preventDefault();
+  openConfirm(a.getAttribute('data-confirm'),function(){location.href=a.href;});
+});
+/* конфетти при раскрытии */
+if($('[data-confetti]')&&!reduced){
+  var c=document.createElement('canvas');c.style.cssText='position:fixed;inset:0;z-index:90;pointer-events:none';document.body.appendChild(c);
+  var cx=c.getContext('2d'),d=Math.min(window.devicePixelRatio||1,1.5);
+  c.width=innerWidth*d;c.height=innerHeight*d;cx.setTransform(d,0,0,d,0,0);
+  var colors=['#ff4757','#ffc857','#2fd08c','#6fd6ff','#f4efe4'],ps=[];
+  for(var i=0;i<140;i++){ps.push({x:innerWidth/2+(Math.random()-.5)*160,y:innerHeight*.32,vx:(Math.random()-.5)*9,vy:-3-Math.random()*7,r:3+Math.random()*5,rot:Math.random()*6.28,vr:(Math.random()-.5)*.3,c:colors[i%colors.length],life:0});}
+  var start=performance.now();
+  var loop=function(t){
+    cx.clearRect(0,0,innerWidth,innerHeight);
+    var alive=false;
+    ps.forEach(function(p){p.life+=1;p.vy+=.22;p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;if(p.y<innerHeight+20&&p.life<170){alive=true;cx.save();cx.translate(p.x,p.y);cx.rotate(p.rot);cx.globalAlpha=Math.max(0,1-p.life/170);cx.fillStyle=p.c;cx.fillRect(-p.r/2,-p.r/2,p.r,p.r*1.6);cx.restore();}});
+    if(alive&&t-start<3000){requestAnimationFrame(loop);}else{c.remove();}
+  };
+  requestAnimationFrame(loop);
+}
+})();
+</script>
 </body>
 </html>

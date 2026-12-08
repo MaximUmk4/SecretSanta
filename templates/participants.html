@@ -1,47 +1,41 @@
 {% extends "base.html" %}
-
 {% block title %}Участники - {{ room.title }}{% endblock %}
-
-{% block extra_css %}
-<style>
-    .participant {
-        background: white;
-        padding: 20px;
-        border-radius: 8px;
-        margin-bottom: 10px;
-        border-left: 4px solid #2a5298;
-    }
-    .participant-name { font-weight: bold; font-size: 1.2em; color: #333; margin-bottom: 5px; }
-    .participant-wishes { color: #666; font-size: 0.95em; }
-    .empty-state { text-align: center; color: #999; padding: 40px; font-style: italic; }
-</style>
-{% endblock %}
+{% block hero_title %}Участники <em>комнаты</em>{% endblock %}
+{% block hero_sub %}{{ room.title }} · {{ participants|length }} человек в игре{% endblock %}
 
 {% block content %}
-<div class="section">
-    <h2>Участники "{{ room.title }}" ({{ participants|length }})</h2>
-
-    {% if is_admin %}
-        {% if participants %}
-            {% for p in participants %}
-                <div class="participant">
-                    <div class="participant-name">{{ loop.index }}. {{ p.name }}</div>
-                    {% if p.wishes %}
-                        <div class="participant-wishes">💝 Пожелания: {{ p.wishes }}</div>
-                    {% else %}
-                        <div class="participant-wishes" style="color: #999;">Пожелания не указаны</div>
-                    {% endif %}
-                </div>
-            {% endfor %}
-        {% else %}
-            <p class="empty-state">Пока нет участников.</p>
-        {% endif %}
-    {% else %}
-        <p style="text-align: center; color: #666; padding: 20px;">
-            Список участников скрыт.
-        </p>
-    {% endif %}
+{% if is_admin %}
+<div class="paper reveal">
+  <span class="kicker"><svg class="ic"><use href="#i-users"/></svg> Полный список</span>
+  <h2>Все участники ({{ participants|length }})</h2>
+  <div class="field" style="margin:14px 0">
+    <input type="text" data-search="#pList" placeholder="🔍 Поиск по имени...">
+  </div>
+  <div id="pList">
+    {% for p in participants %}
+    <div class="p-row" data-name="{{ p.name }}">
+      <div class="avatar av-{{ loop.index0 % 6 }}">{{ p.name[:1]|upper }}</div>
+      <div class="p-info">
+        <div class="p-name">{{ loop.index }}. {{ p.name }}</div>
+        <div class="p-wishes">{% if p.wishes %}💝 {{ p.wishes }}{% else %}Пожелания не указаны{% endif %}</div>
+      </div>
+    </div>
+    {% endfor %}
+    <p class="list-empty" style="display:none">Никого не найдено</p>
+    {% if not participants %}<p class="list-empty">Пока нет участников.</p>{% endif %}
+  </div>
 </div>
-
-<a href="{{ url_for('room_home', room_code=room.code) }}" class="btn btn-secondary">← На главную</a>
+{% else %}
+<div class="paper center reveal" style="max-width:520px;margin-left:auto;margin-right:auto">
+  <svg class="ic" style="width:52px;height:52px;color:var(--santa-deep);margin-bottom:14px"><use href="#i-lock"/></svg>
+  <h2>Список скрыт</h2>
+  <p>Имена и пожелания участников видит только организатор и ваш личный Тайный Санта. Так сохраняется интрига!</p>
+  <div class="btn-row mt" style="justify-content:center">
+    <a href="{{ url_for('check', room_code=room.code) }}" class="btn"><svg class="ic"><use href="#i-key"/></svg> Ввести мой код</a>
+  </div>
+</div>
+{% endif %}
+<div class="center reveal">
+  <a href="{{ url_for('room_home', room_code=room.code) }}" class="btn btn-ghost btn-sm" style="color:var(--snow);border-color:var(--line)">← На главную комнаты</a>
+</div>
 {% endblock %}

@@ -1,53 +1,33 @@
 {% extends "base.html" %}
-
-{% block title %}Создать новую комнату{% endblock %}
-
-{% block extra_css %}
-<style>
-    .create-box {
-        max-width: 500px;
-        margin: 0 auto;
-        background: #f8f9fa;
-        padding: 30px;
-        border-radius: 15px;
-        border: 2px solid #2a5298;
-    }
-    .create-box h2 { text-align: center; margin-bottom: 20px; }
-    .input-group { margin-bottom: 15px; }
-    .input-group label { display: block; margin-bottom: 5px; font-weight: bold; }
-    .create-box button { width: 100%; margin-top: 10px; }
-    .info-text { text-align: center; color: #666; margin-top: 15px; font-size: 0.9em; }
-</style>
-{% endblock %}
+{% block title %}Создать комнату - Тайный Санта{% endblock %}
+{% block hero_title %}Своя <em>комната</em>{% endblock %}
+{% block hero_sub %}Отдельная игра для вашей компании - со своей ссылкой и паролем{% endblock %}
 
 {% block content %}
-<div class="create-box">
-    <h2>➕ Создать новую комнату</h2>
-    <p style="margin-bottom: 20px; color: #666; text-align: center;">
-        Создайте отдельную игру для своей компании. Каждый получит уникальную ссылку.
-    </p>
-    <form method="POST" action="{{ url_for('create_room') }}">
-        <div class="input-group">
-            <label for="title">Название комнаты:</label>
-            <input type="text" id="title" name="title" placeholder="Например: Семья 2026" value="Тайный Санта 2026">
-        </div>
-        <div class="input-group">
-            <label for="budget">Бюджет на подарок (₽):</label>
-            <input type="number" id="budget" name="budget" value="500" min="0">
-        </div>
-        <div class="input-group">
-            <label for="deadline">Дедлайн:</label>
-            <input type="text" id="deadline" name="deadline" value="16 декабря 2026">
-        </div>
-        <div class="input-group">
-            <label for="password">🔐 Пароль администратора:</label>
-            <input type="password" id="password" name="password" placeholder="Придумайте пароль" required autocomplete="new-password">
-        </div>
-        <button type="submit">Создать комнату</button>
-    </form>
-    <p class="info-text">
-        После создания вы получите уникальную ссылку вида <code>/room/xxxxxx</code><br>
-        Пароль нужен только вам - для управления комнатой.
-    </p>
+<div class="paper reveal" style="max-width:600px;margin-left:auto;margin-right:auto">
+  <span class="kicker"><svg class="ic"><use href="#i-plus"/></svg> Новая игра</span>
+  <h2>Создать комнату</h2>
+  <form method="POST" action="{{ url_for('create_room') }}">
+    <div class="field">
+      <label for="title"><svg class="ic"><use href="#i-tree"/></svg> Название комнаты</label>
+      <input type="text" id="title" name="title" placeholder="Например: Семья 2026" value="Тайный Санта 2026">
+    </div>
+    <div class="rooms-grid" style="gap:14px;margin-bottom:0">
+      <div class="field">
+        <label for="budget"><svg class="ic"><use href="#i-wallet"/></svg> Бюджет, ₽</label>
+        <input type="number" id="budget" name="budget" value="500" min="0">
+      </div>
+      <div class="field">
+        <label for="deadline"><svg class="ic"><use href="#i-calendar"/></svg> Дедлайн</label>
+        <input type="text" id="deadline" name="deadline" value="16 декабря 2026">
+      </div>
+    </div>
+    <div class="field">
+      <label for="password"><svg class="ic"><use href="#i-lock"/></svg> Пароль администратора</label>
+      <input type="password" id="password" name="password" placeholder="Придумайте пароль" required autocomplete="new-password">
+    </div>
+    <button type="submit" class="btn btn-gold btn-block"><svg class="ic"><use href="#i-spark"/></svg> Создать комнату</button>
+  </form>
+  <div class="notice notice-ok"><svg class="ic"><use href="#i-link"/></svg><span>После создания вы получите уникальную ссылку вида <b>/room/xxxxxx</b>. Пароль нужен только вам - для управления комнатой.</span></div>
 </div>
 {% endblock %}
