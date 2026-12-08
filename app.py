@@ -1,14 +1,22 @@
-from flask import Flask, render_template, request, redirect, url_for, flash, session
+from flask import Flask, render_template, request, redirect, url_for, flash, session, g
 from flask_sqlalchemy import SQLAlchemy
+from werkzeug.security import generate_password_hash, check_password_hash
 import random
+import secrets
+import hmac
 import string
+import gzip as _gzip
 import os
-from datetime import datetime, timedelta
+from datetime import datetime
 from functools import wraps
 
 app = Flask(__name__)
 
 app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'secret-santa-2026-super-secret-key')
+app.config['MAX_CONTENT_LENGTH'] = 64 * 1024
+app.config['SESSION_COOKIE_HTTPONLY'] = True
+app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
+app.config['SESSION_COOKIE_SECURE'] = bool(os.environ.get('RENDER'))
 
 database_url = os.environ.get('DATABASE_URL')
 if database_url:
@@ -23,22 +31,31 @@ app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {
     'pool_pre_ping': True,
     'pool_recycle': 300,
 }
+if database_url:
+    app.config['SQLALCHEMY_ENGINE_OPTIONS'].update({
+        'pool_size': 5,
+        'max_overflow': 5,
+        'pool_timeout': 30,
+    })
 
-db = SQLAlchemy(app)
+db = SQLAlchemy(app, session_options={'expire_on_commit': False})
+
+HASH_PREFIXES = ('pbkdf2:', 'scrypt:', 'argon2:')
+HASH_METHOD = 'pbkdf2:sha256'
+RNG = random.SystemRandom()
 
 
 # ==================== МОДЕЛИ ====================
 
 class Room(db.Model):
-    """Комната (отдельная игра)"""
     id = db.Column(db.Integer, primary_key=True)
     code = db.Column(db.String(20), unique=True, nullable=False, index=True)
     title = db.Column(db.String(200), default='Тайный Санта 2026')
     budget = db.Column(db.Integer, default=500)
     deadline = db.Column(db.String(50), default='16 декабря 2026')
-    admin_password = db.Column(db.String(100), nullable=False)
+    admin_password = db.Column(db.String(255), nullable=False)
     is_drawn = db.Column(db.Boolean, default=False)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
 
     participants = db.relationship('Participant', backref='room', lazy='dynamic',
                                    cascade='all, delete-orphan')
@@ -55,26 +72,51 @@ class Participant(db.Model):
 
     assigned_participant = db.relationship('Participant', remote_side=[id], backref='givers')
 
-
-class CodeAttempt(db.Model):
-    id = db.Column(db.Integer, primary_key=True)
-    room_id = db.Column(db.Integer, db.ForeignKey('room.id'), nullable=False)
-    ip_address = db.Column(db.String(50), nullable=False)
-    attempted_at = db.Column(db.DateTime, default=datetime.utcnow)
-    success = db.Column(db.Boolean, default=False)
+    __table_args__ = (
+        db.Index('ix_participant_room_created', 'room_id', 'created_at'),
+    )
 
 
-# ==================== КОНФИГ ВАШЕЙ КОМНАТЫ ====================
+# ==================== КОНФИГ ====================
 
 MY_ROOM_CODE = 'maxim'
 MY_ROOM_PASSWORD = os.environ.get('ADMIN_PASSWORD', 'Mukaltin')
 SUPER_ADMIN_PASSWORD = os.environ.get('SUPER_ADMIN_PASSWORD', MY_ROOM_PASSWORD)
 
 
-# ==================== ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ====================
+# ==================== ПАРОЛИ ====================
+
+def is_hashed(value):
+    return value.startswith(HASH_PREFIXES)
+
+
+def hash_password(plain):
+    return generate_password_hash(plain, method=HASH_METHOD)
+
+
+def verify_password(stored, plain):
+    if is_hashed(stored):
+        return check_password_hash(stored, plain)
+    return hmac.compare_digest(stored.encode('utf-8'), plain.encode('utf-8'))
+
+
+# ==================== КЭШ КОМНАТЫ В РАМКАХ ЗАПРОСА ====================
+
+def _room_cache():
+    if not hasattr(g, '_rooms'):
+        g._rooms = {}
+    return g._rooms
+
 
 def get_room(code):
-    return Room.query.filter_by(code=code).first()
+    cache = _room_cache()
+    if code not in cache:
+        cache[code] = Room.query.filter_by(code=code).first()
+    return cache[code]
+
+
+def _remember(room):
+    _room_cache()[room.code] = room
 
 
 def ensure_my_room():
@@ -85,17 +127,18 @@ def ensure_my_room():
             title='Тайный Санта 2026',
             budget=500,
             deadline='16 декабря 2026',
-            admin_password=MY_ROOM_PASSWORD
+            admin_password=hash_password(MY_ROOM_PASSWORD)
         )
         db.session.add(room)
         db.session.commit()
+        _remember(room)
     return room
 
 
 def generate_room_code():
     chars = string.ascii_lowercase + string.digits
     while True:
-        code = ''.join(random.choice(chars) for _ in range(6))
+        code = ''.join(secrets.choice(chars) for _ in range(6))
         if not get_room(code):
             return code
 
@@ -104,7 +147,7 @@ def generate_secret_code():
     chars = string.ascii_uppercase + string.digits
     chars = chars.replace('O', '').replace('0', '').replace('I', '').replace('1', '').replace('L', '')
     while True:
-        code = ''.join(random.choice(chars) for _ in range(8))
+        code = ''.join(secrets.choice(chars) for _ in range(8))
         if not Participant.query.filter_by(secret_code=code).first():
             return code
 
@@ -123,23 +166,17 @@ def admin_required(f):
         if session.get(admin_session_key(room.id)) or session.get('super_admin'):
             return f(room_code, *args, **kwargs)
         return redirect(url_for('admin_login', room_code=room_code, next=request.url))
-
     return decorated
 
 
 def draw_names(room):
-    participants = room.participants.all()
+    participants = room.participants.order_by(Participant.id).all()
     if len(participants) < 3:
         return False, "Нужно минимум 3 участника!"
     for attempt in range(1000):
         indices = list(range(len(participants)))
-        random.shuffle(indices)
-        valid = True
-        for i, idx in enumerate(indices):
-            if i == idx:
-                valid = False
-                break
-        if valid:
+        RNG.shuffle(indices)
+        if all(i != idx for i, idx in enumerate(indices)):
             for i, participant in enumerate(participants):
                 participant.secret_code = generate_secret_code()
                 participant.assigned_to = participants[indices[i]].id
@@ -148,7 +185,38 @@ def draw_names(room):
     return False, "Не удалось провести жеребьевку."
 
 
-# ==================== CONTEXT PROCESSOR ====================
+@app.after_request
+def security_headers(resp):
+    resp.headers.setdefault('X-Content-Type-Options', 'nosniff')
+    resp.headers.setdefault('X-Frame-Options', 'DENY')
+    resp.headers.setdefault('Referrer-Policy', 'strict-origin-when-cross-origin')
+    return resp
+
+
+@app.after_request
+def compress_response(resp):
+    if resp.status_code != 200 or resp.direct_passthrough:
+        return resp
+    if 'Content-Encoding' in resp.headers:
+        return resp
+    if 'no-transform' in resp.headers.get('Cache-Control', ''):
+        return resp
+    if resp.mimetype not in ('text/html', 'text/plain', 'application/json', 'text/css', 'application/javascript'):
+        return resp
+    if 'gzip' not in request.headers.get('Accept-Encoding', '').lower():
+        return resp
+    data = resp.get_data()
+    if len(data) < 1024:
+        return resp
+    packed = _gzip.compress(data, 6, mtime=0)
+    if len(packed) >= len(data):
+        return resp
+    resp.set_data(packed)
+    resp.headers['Content-Encoding'] = 'gzip'
+    resp.headers['Content-Length'] = len(packed)
+    resp.headers.add('Vary', 'Accept-Encoding')
+    return resp
+
 
 @app.context_processor
 def inject_room():
@@ -164,6 +232,11 @@ def inject_room():
 
 # ==================== МАРШРУТЫ ====================
 
+@app.route('/healthz')
+def healthz():
+    return 'ok', 200, {'Content-Type': 'text/plain; charset=utf-8'}
+
+
 @app.route('/')
 def index():
     room = ensure_my_room()
@@ -177,10 +250,10 @@ def new_room():
 
 @app.route('/create', methods=['POST'])
 def create_room():
-    title = request.form.get('title', 'Тайный Санта').strip()
-    budget = request.form.get('budget', '500').strip()
-    deadline = request.form.get('deadline', '16 декабря 2026').strip()
-    password = request.form.get('password', '').strip()
+    title = request.form.get('title', 'Тайный Санта').strip()[:200]
+    budget_raw = request.form.get('budget', '500').strip()
+    deadline = request.form.get('deadline', '16 декабря 2026').strip()[:50]
+    password = request.form.get('password', '').strip()[:128]
 
     if not title:
         title = 'Тайный Санта'
@@ -189,7 +262,7 @@ def create_room():
         return redirect(url_for('new_room'))
 
     try:
-        budget = int(budget)
+        budget = max(0, min(1000000, int(budget_raw)))
     except ValueError:
         budget = 500
 
@@ -198,11 +271,12 @@ def create_room():
         code=code,
         title=title,
         budget=budget,
-        deadline=deadline,
-        admin_password=password
+        deadline=deadline or '16 декабря 2026',
+        admin_password=hash_password(password)
     )
     db.session.add(room)
     db.session.commit()
+    _remember(room)
 
     session[admin_session_key(room.id)] = True
 
@@ -218,11 +292,10 @@ def room_home(room_code):
         return redirect(url_for('index'))
 
     is_admin = session.get(admin_session_key(room.id)) or session.get('super_admin')
-    participants_count = room.participants.count()
     participants = room.participants.order_by(Participant.created_at.desc()).all()
 
     return render_template('room.html', room=room,
-                           participants_count=participants_count,
+                           participants_count=len(participants),
                            participants=participants,
                            is_admin=is_admin)
 
@@ -236,12 +309,14 @@ def admin_login(room_code):
 
     if request.method == 'POST':
         password = request.form.get('password', '')
-        if password == room.admin_password:
+        if verify_password(room.admin_password, password):
+            if not is_hashed(room.admin_password):
+                room.admin_password = hash_password(password)
+                db.session.commit()
             session[admin_session_key(room.id)] = True
             flash('Вы вошли как администратор!', 'success')
             return redirect(url_for('room_home', room_code=room_code))
-        else:
-            flash('Неверный пароль!', 'error')
+        flash('Неверный пароль!', 'error')
 
     return render_template('admin_login.html', room=room)
 
@@ -262,8 +337,8 @@ def add_participant(room_code):
         flash('Комната не найдена!', 'error')
         return redirect(url_for('index'))
 
-    name = request.form.get('name', '').strip()
-    wishes = request.form.get('wishes', '').strip()
+    name = request.form.get('name', '').strip()[:100]
+    wishes = request.form.get('wishes', '').strip()[:2000]
 
     if not name:
         flash('Введите имя!', 'error')
@@ -303,9 +378,8 @@ def draw(room_code):
         db.session.commit()
         flash(f'✅ {message}', 'success')
         return redirect(url_for('codes', room_code=room_code))
-    else:
-        flash(message, 'error')
-        return redirect(url_for('room_home', room_code=room_code))
+    flash(message, 'error')
+    return redirect(url_for('room_home', room_code=room_code))
 
 
 @app.route('/room/<room_code>/redraw')
@@ -325,9 +399,8 @@ def redraw(room_code):
     if success:
         flash(f'🔄 Пережеребьевка проведена! {message}', 'success')
         return redirect(url_for('codes', room_code=room_code))
-    else:
-        flash(message, 'error')
-        return redirect(url_for('room_home', room_code=room_code))
+    flash(message, 'error')
+    return redirect(url_for('room_home', room_code=room_code))
 
 
 @app.route('/room/<room_code>/codes')
@@ -349,16 +422,17 @@ def check(room_code):
     show_wishes = False
 
     if request.method == 'POST':
-        code = request.form.get('code', '').strip().upper()
+        code = request.form.get('code', '').strip().upper()[:20]
         show_wishes = request.form.get('show_wishes') == 'yes'
 
         if not code:
             flash('Введите код!', 'error')
         else:
-            participant = Participant.query.filter_by(secret_code=code).first()
+            participant = (Participant.query
+                           .options(db.joinedload(Participant.assigned_participant))
+                           .filter_by(secret_code=code).first())
             if participant and participant.room_id == room.id:
-                receiver = Participant.query.get(participant.assigned_to)
-                result = {'giver': participant, 'receiver': receiver}
+                result = {'giver': participant, 'receiver': participant.assigned_participant}
             else:
                 flash('Неверный код!', 'error')
 
@@ -382,7 +456,6 @@ def participants(room_code):
 def reset(room_code):
     room = get_room(room_code)
     Participant.query.filter_by(room_id=room.id).delete()
-    CodeAttempt.query.filter_by(room_id=room.id).delete()
     room.is_drawn = False
     db.session.commit()
     flash('Комната сброшена!', 'info')
@@ -398,11 +471,10 @@ def delete_room(room_code):
         return redirect(url_for('index'))
 
     room_title = room.title
-
-    CodeAttempt.query.filter_by(room_id=room.id).delete()
     Participant.query.filter_by(room_id=room.id).delete()
     db.session.delete(room)
     db.session.commit()
+    _room_cache().pop(room_code, None)
 
     flash(f'Комната "{room_title}" полностью удалена!', 'success')
     return redirect(url_for('super_admin') if session.get('super_admin') else url_for('new_room'))
@@ -415,17 +487,13 @@ def super_admin():
     if not session.get('super_admin'):
         return redirect(url_for('super_admin_login'))
 
-    rooms = Room.query.order_by(Room.created_at.desc()).all()
-    rooms_stats = []
+    rows = (db.session.query(Room, db.func.count(Participant.id))
+            .outerjoin(Participant, Participant.room_id == Room.id)
+            .group_by(Room.id)
+            .order_by(Room.created_at.desc())
+            .all())
 
-    for room in rooms:
-        participants_count = room.participants.count()
-        rooms_stats.append({
-            'room': room,
-            'participants_count': participants_count,
-            'is_drawn': room.is_drawn
-        })
-
+    rooms_stats = [{'room': r, 'participants_count': c, 'is_drawn': r.is_drawn} for r, c in rows]
     return render_template('admin_panel.html', rooms_stats=rooms_stats)
 
 
@@ -433,12 +501,11 @@ def super_admin():
 def super_admin_login():
     if request.method == 'POST':
         password = request.form.get('password', '')
-        if password == SUPER_ADMIN_PASSWORD:
+        if hmac.compare_digest(password.encode('utf-8'), SUPER_ADMIN_PASSWORD.encode('utf-8')):
             session['super_admin'] = True
             flash('Вы вошли в главную админ-панель!', 'success')
             return redirect(url_for('super_admin'))
-        else:
-            flash('Неверный пароль!', 'error')
+        flash('Неверный пароль!', 'error')
 
     return render_template('super_admin_login.html')
 
@@ -466,9 +533,16 @@ def admin_enter_room(room_code):
     return redirect(url_for('room_home', room_code=room.code))
 
 
-# Создание таблиц и вашей комнаты при запуске
 with app.app_context():
     db.create_all()
+    try:
+        db.session.execute(db.text(
+            'CREATE INDEX IF NOT EXISTS ix_participant_room_created ON participant (room_id, created_at)'))
+        db.session.execute(db.text(
+            'CREATE INDEX IF NOT EXISTS ix_room_created ON room (created_at)'))
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
     ensure_my_room()
 
 if __name__ == '__main__':

@@ -4,6 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{% block title %}Тайный Санта 2026{% endblock %}</title>
+<meta name="description" content="Тайный Санта 2026 - анонимный обмен подарками: свои комнаты, секретные коды и честная жеребьёвка.">
+<meta property="og:title" content="Тайный Санта 2026">
+<meta property="og:description" content="Анонимный обмен подарками: своя комната, секретные коды и честная жеребьёвка.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Тайный Санта 2026">
+<meta name="theme-color" content="#071310">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -33,7 +39,11 @@ body{
   background-repeat:repeat,no-repeat,no-repeat,no-repeat,no-repeat;
   background-position:0 0,15% -10%,85% -5%,50% 115%,0 0;
 }
-/* ---- фон: мягкие градиенты вместо тяжёлого blur ---- */
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:6px}
+.skip-link{position:fixed;left:12px;top:-64px;z-index:120;background:var(--gold);color:#3a2a05;font-weight:800;padding:10px 16px;border-radius:10px;text-decoration:none;transition:top .2s}
+.skip-link:focus{top:12px}
+/* ---- фон: отдельные композитные слои ---- */
+.aurora,.stars,#snow{transform:translateZ(0)}
 .aurora{position:fixed;inset:-10%;z-index:0;pointer-events:none;opacity:.5}
 .aurora i{position:absolute;border-radius:50%;will-change:transform}
 .aurora i:nth-child(1){width:34vw;height:34vw;left:6%;top:4%;background:radial-gradient(circle,rgba(47,208,140,.34),transparent 65%);animation:drift1 26s ease-in-out infinite alternate}
@@ -52,7 +62,7 @@ body{
 ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--pine-500),var(--holly));border-radius:8px;border:2px solid var(--night-800)}
 ::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--gold),var(--amber))}
 *{scrollbar-width:thin;scrollbar-color:var(--holly) var(--night-800)}
-/* ---- шапка: без backdrop-filter ---- */
+/* ---- шапка ---- */
 .topbar{position:fixed;top:0;left:0;right:0;z-index:50;background:rgba(7,19,16,.92);border-bottom:1px solid var(--line);transition:box-shadow .3s}
 .topbar.scrolled{box-shadow:0 12px 34px rgba(0,0,0,.45)}
 .topbar-inner{max-width:1080px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
@@ -77,8 +87,9 @@ body{
 .hero h1{font-family:var(--disp);font-weight:900;font-size:clamp(1.9rem,5vw,3.2rem);line-height:1.12;color:var(--snow);text-shadow:0 4px 30px rgba(47,208,140,.25)}
 .hero h1 em{font-style:normal;color:var(--santa);text-shadow:0 4px 26px rgba(255,71,87,.45)}
 .hero p{margin-top:12px;color:rgba(247,242,233,.7);font-size:1.02rem}
-/* ---- бумажные карточки ---- */
-.paper{position:relative;background:linear-gradient(180deg,var(--paper),var(--snow));color:var(--ink);border-radius:20px;border:1px solid rgba(34,48,42,.1);box-shadow:0 24px 60px rgba(0,0,0,.4);padding:26px;margin-bottom:22px;overflow:hidden}
+/* ---- карточки: отложенный рендер вне экрана ---- */
+.paper,.room-card,.ticket,.p-row{content-visibility:auto}
+.paper{contain-intrinsic-size:auto 340px;position:relative;background:linear-gradient(180deg,var(--paper),var(--snow));color:var(--ink);border-radius:20px;border:1px solid rgba(34,48,42,.1);box-shadow:0 24px 60px rgba(0,0,0,.4);padding:26px;margin-bottom:22px;overflow:hidden}
 .paper::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,var(--santa),var(--gold) 45%,var(--holly))}
 .paper.tint-green{background:linear-gradient(180deg,#eefaf2,#e2f5e9)}
 .paper.tint-amber{background:linear-gradient(180deg,#fff7e3,#ffefc9)}
@@ -107,6 +118,7 @@ body{
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:13px 24px;border:none;border-radius:12px;font-family:var(--body);font-weight:800;font-size:.95rem;cursor:pointer;text-decoration:none;transition:transform .2s,box-shadow .2s,filter .2s;color:#fff;background:linear-gradient(135deg,#ff5a63,var(--santa-deep));box-shadow:0 10px 26px rgba(217,35,50,.35)}
 .btn:hover{transform:translateY(-2px);filter:brightness(1.07);box-shadow:0 14px 32px rgba(217,35,50,.45)}
 .btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.7;cursor:progress;transform:none}
 .btn .ic{width:18px;height:18px}
 .btn-gold{background:linear-gradient(135deg,#ffd479,#f0a51f);color:#3a2a05;box-shadow:0 10px 26px rgba(240,165,31,.35)}
 .btn-gold:hover{box-shadow:0 14px 32px rgba(240,165,31,.45)}
@@ -119,6 +131,8 @@ body{
 .btn-block{width:100%}
 .btn.ok{background:linear-gradient(135deg,#3ce09a,#1fa86c)!important;color:#04281a!important}
 .btn-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.spin{width:14px;height:14px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;display:inline-block;animation:rot .7s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
 /* ---- формы ---- */
 .field{margin-bottom:16px}
 .field label{display:flex;align-items:center;gap:7px;font-weight:800;font-size:.86rem;color:var(--ink);margin-bottom:7px}
@@ -127,8 +141,8 @@ body{
 .field textarea{min-height:96px;resize:vertical}
 .field input:focus,.field textarea:focus,.toolbar input:focus,.toolbar select:focus{outline:none;border-color:var(--holly);box-shadow:0 0 0 4px rgba(47,208,140,.22)}
 .field input::placeholder,.field textarea::placeholder{color:#a99f8c}
-/* ---- списки участников ---- */
-.p-row{display:flex;align-items:center;gap:14px;background:var(--paper);border:1px solid var(--line-ink);border-radius:14px;padding:14px 16px;margin-bottom:10px;transition:transform .2s,box-shadow .2s}
+/* ---- списки ---- */
+.p-row{contain-intrinsic-size:auto 76px;display:flex;align-items:center;gap:14px;background:var(--paper);border:1px solid var(--line-ink);border-radius:14px;padding:14px 16px;margin-bottom:10px;transition:transform .2s,box-shadow .2s}
 .p-row:hover{transform:translateX(4px);box-shadow:0 8px 20px rgba(34,48,42,.12)}
 .avatar{flex:none;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--disp);font-weight:700;font-size:.9rem;color:#fff}
 .av-0{background:linear-gradient(135deg,#ff5a63,#b01e2c)} .av-1{background:linear-gradient(135deg,#3ce09a,#177a4e)}
@@ -138,8 +152,8 @@ body{
 .p-name{font-weight:800;color:var(--ink);font-size:1.02rem}
 .p-wishes{color:var(--ink-soft);font-size:.88rem;margin-top:3px;line-height:1.5}
 .list-empty{text-align:center;color:var(--ink-soft);font-style:italic;padding:22px}
-/* ---- билеты с кодами ---- */
-.ticket{display:flex;align-items:center;gap:16px;background:var(--paper);border:1.5px dashed #c9bda6;border-radius:16px;padding:16px 18px;margin-bottom:12px;position:relative;transition:transform .2s,box-shadow .2s}
+/* ---- билеты ---- */
+.ticket{contain-intrinsic-size:auto 88px;display:flex;align-items:center;gap:16px;background:var(--paper);border:1.5px dashed #c9bda6;border-radius:16px;padding:16px 18px;margin-bottom:12px;position:relative;transition:transform .2s,box-shadow .2s}
 .ticket:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(34,48,42,.16)}
 .ticket-div{align-self:stretch;border-left:2px dashed #d8cdb8}
 .code-chip{font-family:var(--mono);font-weight:700;font-size:1.05rem;letter-spacing:.18em;color:var(--gold);background:var(--night-700);border:1px dashed rgba(255,200,87,.55);padding:9px 14px;border-radius:10px;white-space:nowrap}
@@ -160,7 +174,7 @@ body{
 .notice-warn{background:rgba(255,176,32,.14);color:#96660a;border:1px solid rgba(255,176,32,.4)}
 .notice-ok{background:rgba(47,208,140,.14);color:#177a4e;border:1px solid rgba(47,208,140,.4)}
 .share-box{font-family:var(--mono);font-size:.86rem;background:var(--night-700);color:var(--frost);border:1px dashed rgba(111,214,255,.45);border-radius:12px;padding:13px 15px;word-break:break-all;margin:12px 0}
-/* ---- результат / раскрытие ---- */
+/* ---- результат ---- */
 .reveal-card{position:relative;border-radius:22px;padding:36px 28px;text-align:center;color:var(--snow);background:linear-gradient(160deg,var(--pine-500),var(--night-800) 70%);border:1px solid rgba(255,200,87,.4);box-shadow:0 30px 70px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.12);overflow:hidden;margin-bottom:22px}
 .reveal-card::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 0%,rgba(255,200,87,.16),transparent 60%);animation:breathe 7s ease-in-out infinite alternate}
 @keyframes breathe{from{opacity:.55}to{opacity:1}}
@@ -180,7 +194,7 @@ body{
 .toolbar select{width:auto;min-width:170px;cursor:pointer}
 .toolbar .count{font-family:var(--mono);font-size:.82rem;color:var(--holly);white-space:nowrap}
 .rooms-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
-.room-card{background:linear-gradient(180deg,var(--paper),var(--snow));color:var(--ink);border-radius:18px;border:1px solid var(--line-ink);padding:20px;transition:transform .25s,box-shadow .25s;position:relative;overflow:hidden}
+.room-card{contain-intrinsic-size:auto 250px;background:linear-gradient(180deg,var(--paper),var(--snow));color:var(--ink);border-radius:18px;border:1px solid var(--line-ink);padding:20px;transition:transform .25s,box-shadow .25s;position:relative;overflow:hidden}
 .room-card::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--holly),var(--frost))}
 .room-card:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(0,0,0,.4)}
 .room-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:14px}
@@ -208,7 +222,7 @@ body{
 .modal-box .ic{width:40px;height:40px;color:var(--santa-deep);margin-bottom:12px}
 .modal-box h3{font-family:var(--disp);margin-bottom:10px}
 .modal-box p{color:var(--ink-soft);line-height:1.55;margin-bottom:20px}
-/* ---- анимации появления ---- */
+/* ---- появление ---- */
 .js .reveal{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease;transition-delay:var(--d,0s)}
 .js .reveal.in{opacity:1;transform:none}
 .ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -227,10 +241,18 @@ body{
   *,*::before,*::after{animation:none!important;transition:none!important}
   .js .reveal{opacity:1;transform:none}
 }
+@media print{
+  body{background:#fff!important;color:#000}
+  .aurora,.stars,#snow,.topbar,.skip-link,#toasts,.modal,.hero .kicker{display:none!important}
+  .shell{padding:0;max-width:100%}
+  .paper,.room-card,.ticket,.p-row{content-visibility:visible;box-shadow:none;border:1px solid #999;background:#fff;color:#000}
+  .js .reveal{opacity:1;transform:none}
+}
 </style>
 {% block extra_css %}{% endblock %}
 </head>
 <body>
+<a class="skip-link" href="#main">Перейти к содержимому</a>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-gift" viewBox="0 0 24 24"><path d="M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8c-2 0-4-1-4-3s3-2 4 3c1-5 4-4 4-3s-2 3-4 3"/></symbol>
 <symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 2v20M3 7l18 10M21 7L3 17"/></symbol>
@@ -268,21 +290,21 @@ body{
     <a class="brand" href="{{ url_for('index') }}"><svg class="ic"><use href="#i-gift"/></svg>Тайный&nbsp;<b>Санта</b></a>
     {% if room %}<span class="room-chip">/room/{{ room.code }}</span>{% endif %}
     <button id="snowToggle" class="snow-toggle" type="button" aria-pressed="true" title="Выключить снег"><svg class="ic"><use href="#i-snow"/></svg></button>
-    <nav class="topnav">
+    <nav class="topnav" aria-label="Основная навигация">
       {% if room %}
-      <a href="{{ url_for('room_home', room_code=room.code) }}" class="{{ 'active' if request.endpoint == 'room_home' }}">Главная</a>
-      <a href="{{ url_for('participants', room_code=room.code) }}" class="{{ 'active' if request.endpoint == 'participants' }}">Участники</a>
-      <a href="{{ url_for('check', room_code=room.code) }}" class="{{ 'active' if request.endpoint == 'check' }}">Узнать результат</a>
+      <a href="{{ url_for('room_home', room_code=room.code) }}" class="{{ 'active' if request.endpoint == 'room_home' }}" {% if request.endpoint == 'room_home' %}aria-current="page"{% endif %}>Главная</a>
+      <a href="{{ url_for('participants', room_code=room.code) }}" class="{{ 'active' if request.endpoint == 'participants' }}" {% if request.endpoint == 'participants' %}aria-current="page"{% endif %}>Участники</a>
+      <a href="{{ url_for('check', room_code=room.code) }}" class="{{ 'active' if request.endpoint == 'check' }}" {% if request.endpoint == 'check' %}aria-current="page"{% endif %}>Узнать результат</a>
       {% endif %}
       <a href="{{ url_for('new_room') }}"><svg class="ic" style="width:14px;height:14px;vertical-align:-2px"><use href="#i-plus"/></svg> Комната</a>
       {% if session.get('super_admin') %}
-      <a href="{{ url_for('super_admin') }}" class="admin-link {{ 'active' if request.endpoint == 'super_admin' }}"><svg class="ic" style="width:14px;height:14px;vertical-align:-2px"><use href="#i-shield"/></svg> Админ</a>
+      <a href="{{ url_for('super_admin') }}" class="admin-link {{ 'active' if request.endpoint == 'super_admin' }}" {% if request.endpoint == 'super_admin' %}aria-current="page"{% endif %}><svg class="ic" style="width:14px;height:14px;vertical-align:-2px"><use href="#i-shield"/></svg> Админ</a>
       {% endif %}
     </nav>
   </div>
 </header>
 
-<main class="shell">
+<main class="shell" id="main">
   <div class="hero reveal">
     <span class="kicker"><svg class="ic" style="width:14px;height:14px"><use href="#i-snow"/></svg> Новогодняя почта · 2026</span>
     <h1>{% block hero_title %}Тайный <em>Санта</em>{% endblock %}</h1>
@@ -305,10 +327,10 @@ body{
 </main>
 
 <div id="toasts" aria-live="polite"></div>
-<div class="modal" id="confirmModal" hidden>
+<div class="modal" id="confirmModal" hidden role="dialog" aria-modal="true" aria-labelledby="cmTitle">
   <div class="modal-box">
     <svg class="ic"><use href="#i-alert"/></svg>
-    <h3>Подтвердите действие</h3>
+    <h3 id="cmTitle">Подтвердите действие</h3>
     <p id="cmText"></p>
     <div class="btn-row" style="justify-content:center">
       <button class="btn btn-ghost" id="cmCancel" type="button">Отмена</button>
@@ -322,12 +344,13 @@ body{
 "use strict";
 var $=function(s){return document.querySelector(s)},$$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
 var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-/* ================= СНЕГ: спрайты, 30 fps, авто-качество, кнопка ================= */
+/* ================= СНЕГ ================= */
 var cv=$('#snow'),toggle=$('#snowToggle');
 var snowOn=(function(){
   try{var v=localStorage.getItem('santa-snow');if(v!==null)return v==='1';}catch(e){}
   var weak=(navigator.hardwareConcurrency||4)<=2||(navigator.deviceMemory||4)<=2;
-  return !weak&&!reduced;
+  var saver=navigator.connection&&navigator.connection.saveData;
+  return !weak&&!reduced&&!saver;
 })();
 var ctx=null,W=0,H=0,flakes=[],raf=null,last=0,sprite=null,degraded=0,cost=0,frames=0,resizeTimer=null;
 if(cv&&cv.getContext){
@@ -339,7 +362,7 @@ if(cv&&cv.getContext){
 }
 var size=function(){if(!ctx)return;W=window.innerWidth;H=window.innerHeight;cv.width=W;cv.height=H;cv.style.width=W+'px';cv.style.height=H+'px';};
 var make=function(){var n=Math.min(64,Math.round(W*H/26000));flakes=[];for(var i=0;i<n;i++)flakes.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.6,s:.35+Math.random()*.85,w:Math.random()*6.28,o:.22+Math.random()*.5});};
-var paint=function(){ctx.clearRect(0,0,W,H);for(var i=0;i<flakes.length;i++){var f=flakes[i];ctx.globalAlpha=f.o;ctx.drawImage(sprite,f.x-f.r,f.y-f.r,f.r*2,f.r*2);}ctx.globalAlpha=1;};
+var paint=function(){ctx.clearRect(0,0,W,H);for(var i=0;i<flakes.length;i++){var f=flakes[i];ctx.globalAlpha=f.o;ctx.drawImage(sprite,(f.x-f.r)|0,(f.y-f.r)|0,(f.r*2)|0,(f.r*2)|0);}ctx.globalAlpha=1;};
 var loop=function(t){
   raf=requestAnimationFrame(loop);
   if(t-last<33)return;
@@ -355,7 +378,8 @@ var loop=function(t){
   }
 };
 var start=function(){if(!ctx||raf)return;last=performance.now();raf=requestAnimationFrame(loop);};
-var stop=function(){if(raf){cancelAnimationFrame(raf);raf=null;}if(ctx)ctx.clearRect(0,0,W,H);};
+var pause=function(){if(raf){cancelAnimationFrame(raf);raf=null;}};
+var stop=function(){pause();if(ctx)ctx.clearRect(0,0,W,H);};
 var syncToggle=function(){if(!toggle)return;toggle.classList.toggle('off',!snowOn);toggle.setAttribute('aria-pressed',snowOn?'true':'false');toggle.title=snowOn?'Выключить снег':'Включить снег';};
 if(ctx){
   size();syncToggle();
@@ -367,7 +391,9 @@ if(ctx){
     if(snowOn){make();start();}else{stop();}
   });
   window.addEventListener('resize',function(){clearTimeout(resizeTimer);resizeTimer=setTimeout(function(){size();if(snowOn)make();},150);});
-  document.addEventListener('visibilitychange',function(){if(document.hidden){stop();}else if(snowOn){start();}});
+  document.addEventListener('visibilitychange',function(){if(document.hidden){pause();}else if(snowOn){start();}});
+  window.addEventListener('blur',function(){if(snowOn)pause();});
+  window.addEventListener('focus',function(){if(snowOn&&!document.hidden)start();});
 }
 /* шапка */
 var tb=$('.topbar');
@@ -424,7 +450,7 @@ if(list){
     });
   });
 }
-/* живой поиск по спискам */
+/* живой поиск */
 $$('input[data-search]').forEach(function(inp){
   var rows=$$(inp.getAttribute('data-search')+' .p-row');
   var empty=$(inp.getAttribute('data-search')+' .list-empty');
@@ -434,7 +460,7 @@ $$('input[data-search]').forEach(function(inp){
     if(empty)empty.style.display=n?'none':'';
   });
 });
-/* админ-панель: поиск / фильтр / сортировка */
+/* админ-панель: поиск / фильтр / сортировка (пакетная перестановка) */
 var grid=$('#roomsGrid');
 if(grid){
   var search=$('#roomSearch'),filter=$('#roomFilter'),sort=$('#roomSort'),count=$('#roomCount'),empty=$('#roomsEmpty');
@@ -452,26 +478,60 @@ if(grid){
       return (+b.getAttribute('data-created'))-(+a.getAttribute('data-created'));
     });
     cards.forEach(function(c){c.style.display=vis.indexOf(c)>-1?'':'none';});
-    vis.forEach(function(c){grid.appendChild(c);});
+    var frag=document.createDocumentFragment();
+    vis.forEach(function(c){frag.appendChild(c);});
+    grid.appendChild(frag);
     if(count)count.textContent=vis.length;
     if(empty)empty.style.display=vis.length?'none':'';
   };
   [search,filter,sort].forEach(function(el){if(el)el.addEventListener('input',apply);});
   apply();
 }
-/* модальное подтверждение */
-var modal=$('#confirmModal'),cmText=$('#cmText'),cmOk=$('#cmOk'),cmCancel=$('#cmCancel'),pending=null;
-var openConfirm=function(msg,onOk){pending=onOk;cmText.textContent=msg;modal.hidden=false;cmOk.focus();};
-var closeConfirm=function(){modal.hidden=true;pending=null;};
+/* лимиты и подсказки ввода */
+(function(){
+  var caps={name:100,wishes:2000,title:200,deadline:50,code:20,password:128};
+  $$('input[name],textarea[name]').forEach(function(el){
+    var n=el.getAttribute('name');
+    if(caps[n])el.setAttribute('maxlength',caps[n]);
+  });
+  var codeInput=$('input[name=code]');
+  if(codeInput){codeInput.setAttribute('autocapitalize','characters');codeInput.setAttribute('autocomplete','off');codeInput.setAttribute('spellcheck','false');}
+  var nameInput=$('input[name=name]');
+  if(nameInput)nameInput.setAttribute('autocomplete','name');
+})();
+/* защита от двойной отправки */
+var markBusy=function(form){
+  var btn=form.querySelector('button[type=submit]');
+  if(!btn||btn.disabled)return;
+  btn.disabled=true;
+  btn.innerHTML='<span class="spin"></span> Отправляем...';
+};
+/* модальное подтверждение + фокус-ловушка */
+var modal=$('#confirmModal'),cmText=$('#cmText'),cmOk=$('#cmOk'),cmCancel=$('#cmCancel'),pending=null,lastFocus=null;
+var openConfirm=function(msg,onOk){pending=onOk;lastFocus=document.activeElement;cmText.textContent=msg;modal.hidden=false;cmOk.focus();};
+var closeConfirm=function(){modal.hidden=true;pending=null;if(lastFocus&&lastFocus.focus)lastFocus.focus();};
 cmOk.addEventListener('click',function(){var fn=pending;closeConfirm();if(fn)fn();});
 cmCancel.addEventListener('click',closeConfirm);
 modal.addEventListener('click',function(e){if(e.target===modal)closeConfirm();});
-document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!modal.hidden)closeConfirm();});
+document.addEventListener('keydown',function(e){
+  if(modal.hidden)return;
+  if(e.key==='Escape'){closeConfirm();return;}
+  if(e.key==='Tab'){
+    var f=[cmCancel,cmOk],i=f.indexOf(document.activeElement);
+    e.preventDefault();
+    var n=e.shiftKey?(i<=0?f.length-1:i-1):(i===f.length-1?0:i+1);
+    f[n].focus();
+  }
+});
 document.addEventListener('submit',function(e){
   var f=e.target.closest?e.target.closest('form[data-confirm]'):null;
   if(!f||f.getAttribute('data-confirmed'))return;
   e.preventDefault();
-  openConfirm(f.getAttribute('data-confirm'),function(){f.setAttribute('data-confirmed','1');f.submit();});
+  openConfirm(f.getAttribute('data-confirm'),function(){f.setAttribute('data-confirmed','1');markBusy(f);f.submit();});
+});
+document.addEventListener('submit',function(e){
+  if(e.defaultPrevented)return;
+  if(e.target&&e.target.tagName==='FORM')markBusy(e.target);
 });
 document.addEventListener('click',function(e){
   var a=e.target.closest?e.target.closest('a[data-confirm]'):null;
@@ -479,7 +539,7 @@ document.addEventListener('click',function(e){
   e.preventDefault();
   openConfirm(a.getAttribute('data-confirm'),function(){location.href=a.href;});
 });
-/* конфетти при раскрытии */
+/* конфетти */
 if($('[data-confetti]')&&!reduced){
   var c=document.createElement('canvas');c.style.cssText='position:fixed;inset:0;z-index:90;pointer-events:none';document.body.appendChild(c);
   var cx=c.getContext('2d');
