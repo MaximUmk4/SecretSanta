@@ -126,7 +126,12 @@
 </head>
 <body>
     <div class="container">
-        <div class="global-nav"></div>
+        <div class="global-nav">
+            <a href="{{ url_for('new_room') }}">➕ Создать новую комнату</a>
+            {% if session.get('super_admin') %}
+            <a href="{{ url_for('super_admin') }}" style="color: #f57c00; font-weight: bold;">⚙️ Админ-панель</a>
+            {% endif %}
+        </div>
 
         <h1>🎅 Тайный Санта 2026</h1>
         <p class="subtitle">Бесплатный организатор новогоднего обмена подарками</p>

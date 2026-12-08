@@ -68,17 +68,16 @@ class CodeAttempt(db.Model):
 
 MY_ROOM_CODE = 'maxim'
 MY_ROOM_PASSWORD = os.environ.get('ADMIN_PASSWORD', 'Mukaltin')
+SUPER_ADMIN_PASSWORD = os.environ.get('SUPER_ADMIN_PASSWORD', MY_ROOM_PASSWORD)
 
 
 # ==================== ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ====================
 
 def get_room(code):
-    """Получить комнату по коду или None"""
     return Room.query.filter_by(code=code).first()
 
 
 def ensure_my_room():
-    """Создать вашу личную комнату, если её нет"""
     room = get_room(MY_ROOM_CODE)
     if not room:
         room = Room(
@@ -94,7 +93,6 @@ def ensure_my_room():
 
 
 def generate_room_code():
-    """Генерирует уникальный код комнаты"""
     chars = string.ascii_lowercase + string.digits
     while True:
         code = ''.join(random.choice(chars) for _ in range(6))
@@ -122,32 +120,11 @@ def admin_required(f):
         if not room:
             flash('Комната не найдена!', 'error')
             return redirect(url_for('index'))
-        if session.get(admin_session_key(room.id)):
+        if session.get(admin_session_key(room.id)) or session.get('super_admin'):
             return f(room_code, *args, **kwargs)
         return redirect(url_for('admin_login', room_code=room_code, next=request.url))
 
     return decorated
-
-
-def check_rate_limit(room_id):
-    ip = request.remote_addr
-    one_hour_ago = datetime.utcnow() - timedelta(hours=1)
-    attempts = CodeAttempt.query.filter(
-        CodeAttempt.room_id == room_id,
-        CodeAttempt.ip_address == ip,
-        CodeAttempt.attempted_at > one_hour_ago
-    ).count()
-    return attempts < 5
-
-
-def log_attempt(room_id, success):
-    attempt = CodeAttempt(
-        room_id=room_id,
-        ip_address=request.remote_addr,
-        success=success
-    )
-    db.session.add(attempt)
-    db.session.commit()
 
 
 def draw_names(room):
@@ -175,7 +152,6 @@ def draw_names(room):
 
 @app.context_processor
 def inject_room():
-    """Делает переменную room доступной во всех шаблонах"""
     room = None
     if request.endpoint and request.endpoint.startswith('room_'):
         room_code = request.view_args.get('room_code') if request.view_args else None
@@ -190,20 +166,17 @@ def inject_room():
 
 @app.route('/')
 def index():
-    """Главная - ваша личная комната"""
     room = ensure_my_room()
     return redirect(url_for('room_home', room_code=room.code))
 
 
 @app.route('/new')
 def new_room():
-    """Страница создания новой комнаты"""
     return render_template('create_room.html')
 
 
 @app.route('/create', methods=['POST'])
 def create_room():
-    """Создание новой комнаты"""
     title = request.form.get('title', 'Тайный Санта').strip()
     budget = request.form.get('budget', '500').strip()
     deadline = request.form.get('deadline', '16 декабря 2026').strip()
@@ -239,13 +212,12 @@ def create_room():
 
 @app.route('/room/<room_code>')
 def room_home(room_code):
-    """Главная страница конкретной комнаты"""
     room = get_room(room_code)
     if not room:
         flash('Комната не найдена!', 'error')
         return redirect(url_for('index'))
 
-    is_admin = session.get(admin_session_key(room.id))
+    is_admin = session.get(admin_session_key(room.id)) or session.get('super_admin')
     participants_count = room.participants.count()
     participants = room.participants.order_by(Participant.created_at.desc()).all()
 
@@ -383,7 +355,6 @@ def check(room_code):
         if not code:
             flash('Введите код!', 'error')
         else:
-
             participant = Participant.query.filter_by(secret_code=code).first()
             if participant and participant.room_id == room.id:
                 receiver = Participant.query.get(participant.assigned_to)
@@ -401,7 +372,7 @@ def participants(room_code):
         flash('Комната не найдена!', 'error')
         return redirect(url_for('index'))
 
-    is_admin = session.get(admin_session_key(room.id))
+    is_admin = session.get(admin_session_key(room.id)) or session.get('super_admin')
     all_participants = room.participants.order_by(Participant.created_at).all()
     return render_template('participants.html', room=room, participants=all_participants, is_admin=is_admin)
 
@@ -421,7 +392,6 @@ def reset(room_code):
 @app.route('/room/<room_code>/delete', methods=['POST'])
 @admin_required
 def delete_room(room_code):
-    """Полное удаление комнаты"""
     room = get_room(room_code)
     if not room:
         flash('Комната не найдена!', 'error')
@@ -429,16 +399,71 @@ def delete_room(room_code):
 
     room_title = room.title
 
-    # Удаляем логи попыток
     CodeAttempt.query.filter_by(room_id=room.id).delete()
-    # Удаляем участников
     Participant.query.filter_by(room_id=room.id).delete()
-    # Удаляем саму комнату
     db.session.delete(room)
     db.session.commit()
 
     flash(f'Комната "{room_title}" полностью удалена!', 'success')
-    return redirect(url_for('new_room'))
+    return redirect(url_for('super_admin') if session.get('super_admin') else url_for('new_room'))
+
+
+# ==================== ГЛАВНАЯ АДМИН-ПАНЕЛЬ ====================
+
+@app.route('/admin')
+def super_admin():
+    if not session.get('super_admin'):
+        return redirect(url_for('super_admin_login'))
+
+    rooms = Room.query.order_by(Room.created_at.desc()).all()
+    rooms_stats = []
+
+    for room in rooms:
+        participants_count = room.participants.count()
+        rooms_stats.append({
+            'room': room,
+            'participants_count': participants_count,
+            'is_drawn': room.is_drawn
+        })
+
+    return render_template('admin_panel.html', rooms_stats=rooms_stats)
+
+
+@app.route('/admin/login', methods=['GET', 'POST'])
+def super_admin_login():
+    if request.method == 'POST':
+        password = request.form.get('password', '')
+        if password == SUPER_ADMIN_PASSWORD:
+            session['super_admin'] = True
+            flash('Вы вошли в главную админ-панель!', 'success')
+            return redirect(url_for('super_admin'))
+        else:
+            flash('Неверный пароль!', 'error')
+
+    return render_template('super_admin_login.html')
+
+
+@app.route('/admin/logout')
+def super_admin_logout():
+    session.pop('super_admin', None)
+    flash('Вы вышли из админ-панели.', 'info')
+    return redirect(url_for('index'))
+
+
+@app.route('/admin/enter/<room_code>')
+def admin_enter_room(room_code):
+    if not session.get('super_admin'):
+        flash('Сначала войдите в админ-панель!', 'error')
+        return redirect(url_for('super_admin_login'))
+
+    room = get_room(room_code)
+    if not room:
+        flash('Комната не найдена!', 'error')
+        return redirect(url_for('super_admin'))
+
+    session[admin_session_key(room.id)] = True
+    flash(f'Вы вошли в комнату "{room.title}" как администратор!', 'success')
+    return redirect(url_for('room_home', room_code=room.code))
 
 
 # Создание таблиц и вашей комнаты при запуске
@@ -450,5 +475,6 @@ if __name__ == '__main__':
     print("=" * 50)
     print("🎅 Тайный Санта 2026 - Multi-Room")
     print(f"Ваша комната: http://127.0.0.1:5000/room/{MY_ROOM_CODE}")
+    print(f"Админ-панель:   http://127.0.0.1:5000/admin")
     print("=" * 50)
     app.run(debug=True, port=5000, host='0.0.0.0')
