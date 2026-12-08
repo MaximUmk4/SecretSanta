@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block title %}Админ-панель - Все комнаты{% endblock %}
+
+{% block extra_css %}
+<style>
+    .admin-header {
+        background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+        color: white;
+        padding: 30px;
+        border-radius: 15px;
+        margin-bottom: 30px;
+        text-align: center;
+    }
+    .admin-header h2 { font-size: 2em; margin-bottom: 10px; }
+    .room-card {
+        background: white;
+        border: 2px solid #e0e0e0;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 15px;
+        transition: all 0.3s;
+    }
+    .room-card:hover {
+        border-color: #2a5298;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .room-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+    .room-title { font-size: 1.3em; font-weight: bold; color: #2a5298; }
+    .room-code {
+        font-family: monospace;
+        background: #f0f0f0;
+        padding: 5px 10px;
+        border-radius: 5px;
+        font-size: 0.9em;
+    }
+    .room-stats {
+        display: flex;
+        gap: 20px;
+        margin-bottom: 15px;
+        flex-wrap: wrap;
+    }
+    .stat {
+        background: #f8f9fa;
+        padding: 10px 15px;
+        border-radius: 8px;
+        font-size: 0.9em;
+    }
+    .stat-label { color: #666; font-size: 0.85em; }
+    .stat-value { font-weight: bold; color: #333; font-size: 1.1em; }
+    .room-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+    .btn-enter {
+        background: #28a745;
+        padding: 10px 20px;
+        font-size: 14px;
+    }
+    .btn-enter:hover { background: #218838; }
+    .btn-view {
+        background: #2a5298;
+        padding: 10px 20px;
+        font-size: 14px;
+    }
+    .btn-view:hover { background: #1e3c72; }
+    .empty-state {
+        text-align: center;
+        padding: 40px;
+        color: #999;
+        font-style: italic;
+    }
+    .badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 12px;
+        font-size: 0.8em;
+        font-weight: bold;
+    }
+    .badge-success { background: #d4edda; color: #155724; }
+    .badge-warning { background: #fff3cd; color: #856404; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="admin-header">
+    <h2>⚙️ Главная админ-панель</h2>
+    <p>Управление всеми комнатами Тайного Санты</p>
+    <a href="{{ url_for('super_admin_logout') }}" class="btn" style="background: white; color: #f57c00; margin-top: 15px;">Выйти из админ-панели</a>
+</div>
+
+<h2 style="margin-bottom: 20px;">📋 Все комнаты ({{ rooms_stats|length }})</h2>
+
+{% if rooms_stats %}
+    {% for item in rooms_stats %}
+    <div class="room-card">
+        <div class="room-header">
+            <div class="room-title">{{ item.room.title }}</div>
+            <div class="room-code">/room/{{ item.room.code }}</div>
+        </div>
+
+        <div class="room-stats">
+            <div class="stat">
+                <div class="stat-label">Участников</div>
+                <div class="stat-value">{{ item.participants_count }}</div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">Жеребьевка</div>
+                <div class="stat-value">
+                    {% if item.is_drawn %}
+                        <span class="badge badge-success">✅ Проведена</span>
+                    {% else %}
+                        <span class="badge badge-warning">⏳ Не проведена</span>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">Создана</div>
+                <div class="stat-value">{{ item.room.created_at.strftime('%d.%m.%Y %H:%M') }}</div>
+            </div>
+        </div>
+
+        <div class="room-actions">
+            <a href="{{ url_for('admin_enter_room', room_code=item.room.code) }}" class="btn btn-enter">
+                🔐 Войти как админ
+            </a>
+            <a href="{{ url_for('room_home', room_code=item.room.code) }}" class="btn btn-view">
+                👁️ Открыть комнату
+            </a>
+            <a href="{{ url_for('codes', room_code=item.room.code) }}" class="btn btn-view" style="background: #6c757d;">
+                📋 Коды
+            </a>
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="empty-state">
+        Пока нет созданных комнат.
+    </div>
+{% endif %}
+
+<div style="margin-top: 30px; text-align: center;">
+    <a href="{{ url_for('new_room') }}" class="btn">➕ Создать новую комнату</a>
+</div>
+{% endblock %}
