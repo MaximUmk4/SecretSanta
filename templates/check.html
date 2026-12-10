@@ -12,13 +12,35 @@
       <label for="code"><svg class="ic"><use href="#i-key"/></svg> Секретный код</label>
       <input type="text" id="code" name="code" placeholder="XXXXXXXX" required
              style="text-transform:uppercase;font-family:var(--mono);font-size:1.25rem;text-align:center;letter-spacing:.25em">
+      <p class="muted" style="margin-top:7px">8 символов: заглавные буквы и цифры. Пробелы и дефисы можно не убирать - сайт поймёт. Букв O, I, L и цифр 0, 1 в кодах не бывает.</p>
     </div>
-    <button type="submit" class="btn btn-block"><svg class="ic"><use href="#i-spark"/></svg> Открыть конверт</button>
+    <button type="submit" class="btn btn-block"><svg class="ic"><use href="#i-spark"/></svg> Проверить код</button>
   </form>
 </div>
 
+{% if pending %}
+<div class="paper tint-blue reveal in" style="max-width:560px;margin-left:auto;margin-right:auto">
+  <span class="kicker"><svg class="ic"><use href="#i-shield"/></svg> Защита от случайного просмотра</span>
+  <h2>Код найден</h2>
+  <p style="margin-bottom:12px">Этот код принадлежит участнику:</p>
+  <div style="font-family:var(--disp);font-weight:700;font-size:1.5rem;color:var(--ink);margin-bottom:16px">{{ pending.name }}</div>
+  <p style="margin-bottom:18px">Это вы? Пара и пожелания откроются только после подтверждения - так чужие секреты не подсмотрят случайно.</p>
+  <div class="btn-row">
+    <form method="POST" action="{{ url_for('check', room_code=room.code) }}">
+      <input type="hidden" name="code" value="{{ pending.secret_code }}">
+      <input type="hidden" name="confirm" value="yes">
+      <button type="submit" class="btn btn-green"><svg class="ic"><use href="#i-check"/></svg> Да, это я</button>
+    </form>
+    <a href="{{ url_for('check', room_code=room.code) }}" class="btn btn-ghost">Нет, я ошибся кодом</a>
+  </div>
+</div>
+{% endif %}
+
 {% if result and result.receiver %}
 <div class="reveal-card reveal in" data-confetti>
+  {% if warn_viewed %}
+  <div class="notice notice-warn" style="text-align:left;margin-top:0;margin-bottom:16px"><svg class="ic"><use href="#i-alert"/></svg><span><b>Внимание:</b> этот код уже открывали раньше с другого устройства. Если это были не вы - сообщите организатору: пара могла перестать быть секретной.</span></div>
+  {% endif %}
   <span class="kicker"><svg class="ic" style="width:14px;height:14px"><use href="#i-gift"/></svg> Ваша миссия, {{ result.giver.name }}</span>
   <p style="color:rgba(247,242,233,.75)">Вы - Тайный Санта для:</p>
   <div class="receiver-name">{{ result.receiver.name }}</div>
