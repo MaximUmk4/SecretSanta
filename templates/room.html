@@ -56,7 +56,7 @@
         {% if p.wishes %}<div class="p-wishes">💝 {{ p.wishes }}</div>{% endif %}
       </div>
       <form method="POST" action="{{ url_for('remove_participant', room_code=room.code, participant_id=p.id) }}"
-            data-confirm="Удалить участника {{ p.name }} из игры?">
+            data-confirm="Удалить участника {{ p.name }} из игры? Если жеребьёвка уже проведена, его пара сломается.">
         <button type="submit" class="btn btn-danger btn-sm"><svg class="ic"><use href="#i-trash"/></svg></button>
       </form>
     </div>
@@ -73,17 +73,17 @@
   {% if participants_count < 3 %}
     <span class="badge badge-warning"><svg class="ic" style="width:14px;height:14px"><use href="#i-alert"/></svg> Нужно минимум 3 участника · сейчас {{ participants_count }}</span>
   {% elif not room.is_drawn %}
-    <a href="{{ url_for('draw', room_code=room.code) }}" class="btn btn-gold"
-       data-confirm="Провести жеребьёвку для {{ participants_count }} участников? Пары будут распределены случайно.">
-      <svg class="ic"><use href="#i-dice"/></svg> Провести жеребьёвку
-    </a>
+    <form method="POST" action="{{ url_for('draw', room_code=room.code) }}"
+          data-confirm="Провести жеребьёвку для {{ participants_count }} участников? Пары будут распределены случайно, каждый получит секретный код.">
+      <button type="submit" class="btn btn-gold"><svg class="ic"><use href="#i-dice"/></svg> Провести жеребьёвку</button>
+    </form>
   {% else %}
     <div class="btn-row">
       <a href="{{ url_for('codes', room_code=room.code) }}" class="btn btn-pine"><svg class="ic"><use href="#i-key"/></svg> Посмотреть коды</a>
-      <a href="{{ url_for('redraw', room_code=room.code) }}" class="btn btn-gold"
-         data-confirm="ВНИМАНИЕ: все старые коды станут недействительны! Участникам придётся вводить новые коды. Продолжить?">
-        <svg class="ic"><use href="#i-refresh"/></svg> Пережеребьёвка
-      </a>
+      <form method="POST" action="{{ url_for('redraw', room_code=room.code) }}"
+            data-confirm="ВНИМАНИЕ: все текущие коды перестанут работать, участники получат новые. Вернуть старые будет нельзя. Продолжить?">
+        <button type="submit" class="btn btn-gold"><svg class="ic"><use href="#i-refresh"/></svg> Пережеребьёвка</button>
+      </form>
     </div>
     <div class="notice notice-warn"><svg class="ic"><use href="#i-alert"/></svg><span>После пережеребьёвки старые коды перестанут работать - придётся разослать новые.</span></div>
   {% endif %}
@@ -94,17 +94,19 @@
   <div class="paper tint-amber reveal" style="margin-bottom:0">
     <span class="kicker"><svg class="ic"><use href="#i-refresh"/></svg> Осторожно</span>
     <h3>Сброс комнаты</h3>
-    <p style="margin-bottom:14px">Удалит участников и коды, но ссылка на комнату останется рабочей.</p>
-    <a href="{{ url_for('reset', room_code=room.code) }}" class="btn btn-ghost btn-sm"
-       data-confirm="Сбросить комнату? Все участники и коды будут удалены.">Сбросить комнату</a>
+    <p style="margin-bottom:14px">Удалит всех участников, пожелания и коды. Ссылка на комнату останется рабочей. Вернуть данные будет нельзя.</p>
+    <form method="POST" action="{{ url_for('reset', room_code=room.code) }}"
+          data-confirm="Сбросить комнату? Все участники, пожелания и коды будут удалены безвозвратно.">
+      <button type="submit" class="btn btn-ghost btn-sm">Сбросить комнату</button>
+    </form>
   </div>
   {% endif %}
   <div class="paper tint-red reveal" style="margin-bottom:0">
     <span class="kicker"><svg class="ic"><use href="#i-trash"/></svg> Опасная зона</span>
     <h3>Удалить комнату навсегда</h3>
-    <p style="margin-bottom:14px">Ссылка перестанет работать, все данные будут стёрты из базы.</p>
+    <p style="margin-bottom:14px">Ссылка /room/{{ room.code }} перестанет работать, все данные комнаты будут стёрты из базы. Вернуть будет нельзя.</p>
     <form method="POST" action="{{ url_for('delete_room', room_code=room.code) }}"
-          data-confirm="ВЫ УВЕРЕНЫ? Комната будет удалена БЕЗВОЗВРАТНО! Это действие нельзя отменить.">
+          data-confirm="ВЫ УВЕРЕНЫ? Комната {{ room.title }} и все её данные будут удалены БЕЗВОЗВРАТНО. Это действие нельзя отменить.">
       <button type="submit" class="btn btn-danger btn-sm"><svg class="ic"><use href="#i-trash"/></svg> Удалить комнату</button>
     </form>
   </div>

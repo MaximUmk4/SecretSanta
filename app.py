@@ -69,6 +69,8 @@ class Participant(db.Model):
     secret_code = db.Column(db.String(20), unique=True, nullable=True)
     assigned_to = db.Column(db.Integer, db.ForeignKey('participant.id'), nullable=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    viewed_at = db.Column(db.DateTime, nullable=True)
+    viewed_count = db.Column(db.Integer, nullable=False, default=0, server_default='0')
 
     assigned_participant = db.relationship('Participant', remote_side=[id], backref='givers')
 
@@ -100,7 +102,7 @@ def verify_password(stored, plain):
     return hmac.compare_digest(stored.encode('utf-8'), plain.encode('utf-8'))
 
 
-# ==================== КЭШ КОМНАТЫ В РАМКАХ ЗАПРОСА ====================
+# ==================== КЭШ КОМНАТЫ ====================
 
 def _room_cache():
     if not hasattr(g, '_rooms'):
@@ -152,6 +154,10 @@ def generate_secret_code():
             return code
 
 
+def normalize_code(raw):
+    return ''.join(c for c in (raw or '').upper() if c.isalnum())
+
+
 def admin_session_key(room_id):
     return f'admin_room_{room_id}'
 
@@ -180,6 +186,8 @@ def draw_names(room):
             for i, participant in enumerate(participants):
                 participant.secret_code = generate_secret_code()
                 participant.assigned_to = participants[indices[i]].id
+                participant.viewed_at = None
+                participant.viewed_count = 0
             db.session.commit()
             return True, f"Жеребьевка проведена для {len(participants)} участников!"
     return False, "Не удалось провести жеребьевку."
@@ -368,7 +376,7 @@ def remove_participant(room_code, participant_id):
     return redirect(url_for('room_home', room_code=room_code))
 
 
-@app.route('/room/<room_code>/draw')
+@app.route('/room/<room_code>/draw', methods=['POST'])
 @admin_required
 def draw(room_code):
     room = get_room(room_code)
@@ -382,7 +390,7 @@ def draw(room_code):
     return redirect(url_for('room_home', room_code=room_code))
 
 
-@app.route('/room/<room_code>/redraw')
+@app.route('/room/<room_code>/redraw', methods=['POST'])
 @admin_required
 def redraw(room_code):
     room = get_room(room_code)
@@ -393,6 +401,8 @@ def redraw(room_code):
     for p in room.participants.all():
         p.secret_code = None
         p.assigned_to = None
+        p.viewed_at = None
+        p.viewed_count = 0
     db.session.commit()
 
     success, message = draw_names(room)
@@ -420,23 +430,43 @@ def check(room_code):
 
     result = None
     show_wishes = False
+    pending = None
+    warn_viewed = False
 
     if request.method == 'POST':
-        code = request.form.get('code', '').strip().upper()[:20]
+        code = normalize_code(request.form.get('code', ''))
         show_wishes = request.form.get('show_wishes') == 'yes'
+        confirmed = request.form.get('confirm') == 'yes'
 
         if not code:
-            flash('Введите код!', 'error')
+            flash('Введите секретный код!', 'error')
         else:
             participant = (Participant.query
                            .options(db.joinedload(Participant.assigned_participant))
                            .filter_by(secret_code=code).first())
-            if participant and participant.room_id == room.id:
+            if not participant or participant.room_id != room.id:
+                if len(code) < 8:
+                    flash(f'Код выглядит неполным: {len(code)} символов вместо 8. Скопируйте его целиком, без пробелов.', 'error')
+                elif len(code) > 8:
+                    flash('Код слишком длинный: должно быть ровно 8 символов. Уберите лишнее.', 'error')
+                else:
+                    flash('Неверный код. Сверьте символы: в кодах не бывает O, 0, I, 1 и L.', 'error')
+            elif show_wishes:
+                result = {'giver': participant, 'receiver': participant.assigned_participant}
+                show_wishes = True
+            elif confirmed:
+                skey = f'viewed_{participant.secret_code}'
+                warn_viewed = (participant.viewed_count or 0) > 0 and not session.get(skey)
+                participant.viewed_count = (participant.viewed_count or 0) + 1
+                participant.viewed_at = datetime.utcnow()
+                db.session.commit()
+                session[skey] = True
                 result = {'giver': participant, 'receiver': participant.assigned_participant}
             else:
-                flash('Неверный код!', 'error')
+                pending = participant
 
-    return render_template('check.html', room=room, result=result, show_wishes=show_wishes)
+    return render_template('check.html', room=room, result=result,
+                           show_wishes=show_wishes, pending=pending, warn_viewed=warn_viewed)
 
 
 @app.route('/room/<room_code>/participants')
@@ -451,14 +481,14 @@ def participants(room_code):
     return render_template('participants.html', room=room, participants=all_participants, is_admin=is_admin)
 
 
-@app.route('/room/<room_code>/reset')
+@app.route('/room/<room_code>/reset', methods=['POST'])
 @admin_required
 def reset(room_code):
     room = get_room(room_code)
-    Participant.query.filter_by(room_id=room.id).delete()
+    Participant.query.filter_by(room_id=room.id).delete(synchronize_session=False)
     room.is_drawn = False
     db.session.commit()
-    flash('Комната сброшена!', 'info')
+    flash('Комната сброшена.', 'info')
     return redirect(url_for('room_home', room_code=room_code))
 
 
@@ -471,7 +501,7 @@ def delete_room(room_code):
         return redirect(url_for('index'))
 
     room_title = room.title
-    Participant.query.filter_by(room_id=room.id).delete()
+    Participant.query.filter_by(room_id=room.id).delete(synchronize_session=False)
     db.session.delete(room)
     db.session.commit()
     _room_cache().pop(room_code, None)
@@ -533,6 +563,16 @@ def admin_enter_room(room_code):
     return redirect(url_for('room_home', room_code=room.code))
 
 
+def _add_column_if_missing(with_if, without_if):
+    for ddl in (with_if, without_if):
+        try:
+            db.session.execute(db.text(ddl))
+            db.session.commit()
+            return
+        except Exception:
+            db.session.rollback()
+
+
 with app.app_context():
     db.create_all()
     try:
@@ -543,6 +583,12 @@ with app.app_context():
         db.session.commit()
     except Exception:
         db.session.rollback()
+    _add_column_if_missing(
+        'ALTER TABLE participant ADD COLUMN IF NOT EXISTS viewed_at TIMESTAMP',
+        'ALTER TABLE participant ADD COLUMN viewed_at TIMESTAMP')
+    _add_column_if_missing(
+        "ALTER TABLE participant ADD COLUMN IF NOT EXISTS viewed_count INTEGER NOT NULL DEFAULT 0",
+        "ALTER TABLE participant ADD COLUMN viewed_count INTEGER NOT NULL DEFAULT 0")
     ensure_my_room()
 
 if __name__ == '__main__':
