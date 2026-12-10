@@ -222,6 +222,11 @@ body{
 .modal-box .ic{width:40px;height:40px;color:var(--santa-deep);margin-bottom:12px}
 .modal-box h3{font-family:var(--disp);margin-bottom:10px}
 .modal-box p{color:var(--ink-soft);line-height:1.55;margin-bottom:20px}
+/* ---- поддержка ---- */
+.support-row{display:flex;justify-content:center;margin-top:30px}
+.support-btn{display:inline-flex;align-items:center;gap:7px;padding:8px 15px;border-radius:999px;border:1px dashed var(--line);background:rgba(11,29,24,.55);color:rgba(247,242,233,.55);font-size:.78rem;font-weight:700;text-decoration:none;transition:color .25s,border-color .25s,background .25s,transform .2s}
+.support-btn:hover{color:var(--gold);border-color:rgba(255,200,87,.55);background:rgba(255,200,87,.08);transform:translateY(-1px)}
+.support-btn .ic{width:14px;height:14px}
 /* ---- появление ---- */
 .js .reveal{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease;transition-delay:var(--d,0s)}
 .js .reveal.in{opacity:1;transform:none}
@@ -243,7 +248,7 @@ body{
 }
 @media print{
   body{background:#fff!important;color:#000}
-  .aurora,.stars,#snow,.topbar,.skip-link,#toasts,.modal,.hero .kicker{display:none!important}
+  .aurora,.stars,#snow,.topbar,.skip-link,#toasts,.modal,.hero .kicker,.support-row{display:none!important}
   .shell{padding:0;max-width:100%}
   .paper,.room-card,.ticket,.p-row{content-visibility:visible;box-shadow:none;border:1px solid #999;background:#fff;color:#000}
   .js .reveal{opacity:1;transform:none}
@@ -279,6 +284,7 @@ body{
 <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></symbol>
 <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18h.01"/></symbol>
 <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z"/></symbol>
+<symbol id="i-support" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 11.5h.01M12.5 11.5h.01M16.5 11.5h.01"/></symbol>
 </defs></svg>
 
 <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -324,6 +330,12 @@ body{
   {% endwith %}
 
   {% block content %}{% endblock %}
+
+  <div class="support-row reveal">
+    <a class="support-btn" href="https://www.youtube.com/watch?v=HIcSWuKMwOw" target="_blank" rel="noopener noreferrer">
+      <svg class="ic"><use href="#i-support"/></svg> Написать поддержке
+    </a>
+  </div>
 </main>
 
 <div id="toasts" aria-live="polite"></div>
