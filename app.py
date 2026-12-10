@@ -563,6 +563,8 @@ def admin_enter_room(room_code):
     return redirect(url_for('room_home', room_code=room.code))
 
 
+# ==================== МИГРАЦИИ СТАРОЙ БД ====================
+
 def _add_column_if_missing(with_if, without_if):
     for ddl in (with_if, without_if):
         try:
@@ -573,8 +575,20 @@ def _add_column_if_missing(with_if, without_if):
             db.session.rollback()
 
 
+def _widen_password_column():
+    if db.engine.dialect.name != 'postgresql':
+        return
+    try:
+        db.session.execute(db.text(
+            'ALTER TABLE room ALTER COLUMN admin_password TYPE VARCHAR(255)'))
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+
+
 with app.app_context():
     db.create_all()
+    _widen_password_column()
     try:
         db.session.execute(db.text(
             'CREATE INDEX IF NOT EXISTS ix_participant_room_created ON participant (room_id, created_at)'))
